@@ -703,15 +703,11 @@ const initialCatalog = await getFullCatalogFromDb();
               item.options['masa'] = 'masa-harina';
             }
             prodOpts.forEach(po => {
-              if (po.is_base && po.option_id !== 'altura' && !item.options[po.option_id]) {
+              if (po.is_base && !item.options[po.option_id]) {
                 item.options[po.option_id] = po.option_value_id;
               }
             });
           }
-        }
-        // Altura doble es estrictamente booleana y opcional: si no fue activada explícitamente, se remueve de options
-        if (item.options && item.options['altura'] && item.doubleHeight !== true) {
-          delete item.options['altura'];
         }
       }
     });
@@ -719,8 +715,8 @@ const initialCatalog = await getFullCatalogFromDb();
     if (cart.length === 0) {
       // Mock items for layout preview and screenshots
       cart = [
-        { id: 'cake-redondo', name: 'Cakes Redondos', price: 3500, quantity: 1, customizable: true, category: 'cakes', dough: 'trigo', size: '25', doubleHeight: true, note: 'Decoración de chocolate blanco', ediblePrint: false },
-        { id: 'minicake', name: 'Mini Cakes', price: 2500, quantity: 1, customizable: true, category: 'minicakes', dough: 'maicena', doubleHeight: false }
+        { id: 'cake-redondo', name: 'Cakes Redondos', price: 3500, quantity: 1, customizable: true, category: 'cakes', dough: 'trigo', size: '25', options: { masa: 'masa-harina-doble' }, note: 'Decoración de chocolate blanco', ediblePrint: false },
+        { id: 'minicake', name: 'Mini Cakes', price: 2500, quantity: 1, customizable: true, category: 'minicakes', dough: 'maicena', options: { masa: 'masa-maicena' }, ediblePrint: false }
       ];
       console.log('Test Mode: Empty cart filled with mockup items.');
     }
@@ -943,7 +939,9 @@ const initialCatalog = await getFullCatalogFromDb();
       if (rule) {
         const selectedDough = rule.doughs?.find(d => d.id === item.dough) || rule.doughs?.[0];
         unit = selectedDough ? selectedDough.price : rule.basePrice;
-        if (item.doubleHeight && rule.hasDouble) {
+        // Detectar doble altura por selección de masa con sufijo '-doble'
+        const selectedMasa = item.options?.masa;
+        if (selectedMasa && selectedMasa.endsWith('-doble') && rule.hasDouble) {
           unit += (rule.doublePrice || 0);
         }
       }
@@ -1117,74 +1115,40 @@ const initialCatalog = await getFullCatalogFromDb();
           optGroups[po.option_id].values.push(po);
         });
 
-        // Renderizar opciones: Altura se renderiza como Checkbox booleano opcional; otras (como Masa) como select con Harina por defecto
+        // Renderizar opciones: Todas como select (las variantes doble ahora son valores dentro de cada opción)
         Object.keys(optGroups).forEach(optId => {
           const group = optGroups[optId];
-          const isHeightOption = optId === 'altura' || optId.includes('doble') || optId.includes('altura');
+          // Opciones de Masa u otras (Harina preseleccionada por defecto)
+          const baseValue = group.values.find(po => po.is_base)?.option_value_id || group.values[0]?.option_value_id;
+          const currentSelected = (item.options && item.options[optId]) ? item.options[optId] : baseValue;
 
-          if (isHeightOption) {
-            // Checkbox booleano para Altura / Masa Doble (Desmarcado por defecto)
-            const doubleOption = group.values.find(po => !po.is_base) || group.values[0];
-            const isChecked = item.options && item.options[optId] === doubleOption.option_value_id;
-            const diffPrice = doubleOption.direct_price - (group.values.find(po => po.is_base)?.direct_price || item.price);
-
-            dynamicAttributesHtml += `
-              <div class="flex flex-col gap-2 pt-1">
-                <label class="inline-flex items-center gap-3 w-full bg-[var(--bg-primary)] border-2 border-[var(--border-color)] hover:border-[var(--accent-color)] p-3.5 rounded-xl cursor-pointer transition-colors shadow-sm">
-                  <input 
-                    type="checkbox" 
-                    class="dynamic-attr-checkbox w-4 h-4 text-[var(--accent-color)] border-[var(--border-color)] rounded focus:ring-[var(--accent-color)] cursor-pointer" 
-                    data-index="${globalIdx}" 
-                    data-opt-id="${optId}" 
-                    data-val-id="${doubleOption.option_value_id}"
-                    id="opt-check-${optId}-${globalIdx}"
-                    ${isChecked ? 'checked' : ''}
-                  />
-                  <span class="text-sm font-bold text-[var(--text-primary)] flex-grow flex items-center justify-between">
-                    <span class="flex items-center gap-1.5">
-                      <svg class="w-4 h-4 text-[var(--accent-light)] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 11l7-7 7 7M5 19l7-7 7 7" />
-                      </svg>
-                      ¿Deseas Doble Altura? (Masa Doble)
-                    </span>
-                    <span class="text-xs text-[var(--accent-light)] font-black">Precio total: $${doubleOption.direct_price} CUP</span>
-                  </span>
-                </label>
-              </div>
-            `;
-          } else {
-            // Opciones de Masa u otras (Harina preseleccionada por defecto)
-            const baseValue = group.values.find(po => po.is_base)?.option_value_id || group.values[0]?.option_value_id;
-            const currentSelected = (item.options && item.options[optId]) ? item.options[optId] : baseValue;
-
-            dynamicAttributesHtml += `
-              <div class="flex flex-col gap-2">
-                <label for="opt-${optId}-${globalIdx}" class="flex items-center gap-1.5 text-sm font-bold text-[var(--text-primary)]">
-                  <svg class="w-4 h-4 text-[var(--accent-light)] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          dynamicAttributesHtml += `
+            <div class="flex flex-col gap-2">
+              <label for="opt-${optId}-${globalIdx}" class="flex items-center gap-1.5 text-sm font-bold text-[var(--text-primary)]">
+                <svg class="w-4 h-4 text-[var(--accent-light)] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                Elige ${group.optName}:
+              </label>
+              <div class="relative w-full">
+                <select class="dynamic-attr-field w-full px-4 py-3 pr-10 bg-[var(--bg-primary)] border-2 border-[var(--border-color)] rounded-xl text-sm text-[var(--text-primary)] focus:border-[var(--accent-color)] focus:ring-4 focus:ring-[var(--accent-color)]/10 transition-all outline-none cursor-pointer appearance-none font-bold shadow-sm" data-index="${globalIdx}" data-opt-id="${optId}" id="opt-${optId}-${globalIdx}">
+                  ${group.values.map(po => {
+                    const priceSuffix = (!po.is_base) ? ` ($${po.direct_price} CUP)` : '';
+                    return `
+                      <option value="${po.option_value_id}" ${currentSelected === po.option_value_id ? 'selected' : ''}>
+                        ${po.option_value_name}${priceSuffix}
+                      </option>
+                    `;
+                  }).join('')}
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-[var(--accent-light)]">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                   </svg>
-                  Elige ${group.optName}:
-                </label>
-                <div class="relative w-full">
-                  <select class="dynamic-attr-field w-full px-4 py-3 pr-10 bg-[var(--bg-primary)] border-2 border-[var(--border-color)] rounded-xl text-sm text-[var(--text-primary)] focus:border-[var(--accent-color)] focus:ring-4 focus:ring-[var(--accent-color)]/10 transition-all outline-none cursor-pointer appearance-none font-bold shadow-sm" data-index="${globalIdx}" data-opt-id="${optId}" id="opt-${optId}-${globalIdx}">
-                    ${group.values.map(po => {
-                      const priceSuffix = (!po.is_base) ? ` ($${po.direct_price} CUP)` : '';
-                      return `
-                        <option value="${po.option_value_id}" ${currentSelected === po.option_value_id ? 'selected' : ''}>
-                          ${po.option_value_name}${priceSuffix}
-                        </option>
-                      `;
-                    }).join('')}
-                  </select>
-                  <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-[var(--accent-light)]">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </div>
                 </div>
               </div>
-            `;
-          }
+            </div>
+          `;
         });
       } else {
         // Fallback a reglas fijas si no hubiese catálogo activo
@@ -1310,26 +1274,6 @@ const initialCatalog = await getFullCatalogFromDb();
       });
     });
 
-    // Dynamic attribute checkboxes (Altura Doble booleana)
-    document.querySelectorAll('.dynamic-attr-checkbox').forEach(checkbox => {
-      checkbox.addEventListener('change', (e) => {
-        const target = e.target;
-        const idx = parseInt(target.getAttribute('data-index') || '0');
-        const optId = target.getAttribute('data-opt-id') || '';
-        const valId = target.getAttribute('data-val-id') || '';
-        
-        if (!cart[idx].options) cart[idx].options = {};
-        if (target.checked) {
-          cart[idx].options[optId] = valId;
-          cart[idx].doubleHeight = true;
-        } else {
-          delete cart[idx].options[optId];
-          cart[idx].doubleHeight = false;
-        }
-        updateTotals();
-      });
-    });
-
     // Dough selects fallback
     document.querySelectorAll('.dough-select-field').forEach(select => {
       select.addEventListener('change', (e) => {
@@ -1348,17 +1292,6 @@ const initialCatalog = await getFullCatalogFromDb();
         const idx = parseInt(target.getAttribute('data-index') || '0');
         
         cart[idx].size = target.value;
-        updateTotals();
-      });
-    });
-
-    // Double height check
-    document.querySelectorAll('.double-height-checkbox-field').forEach(checkbox => {
-      checkbox.addEventListener('change', (e) => {
-        const target = e.target;
-        const idx = parseInt(target.getAttribute('data-index') || '0');
-        
-        cart[idx].doubleHeight = target.checked;
         updateTotals();
       });
     });
@@ -1624,7 +1557,7 @@ const initialCatalog = await getFullCatalogFromDb();
         id: item.id,
         quantity: item.quantity,
         options: item.options || {},
-        doubleHeight: item.doubleHeight || false,
+        doubleHeight: item.options?.masa?.endsWith('-doble') || false,
         ediblePrint: item.ediblePrint || false,
         note: item.note || '',
         refPhotoName: item.refPhotoName || '',

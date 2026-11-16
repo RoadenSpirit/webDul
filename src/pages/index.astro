@@ -45,6 +45,7 @@ const pillars = [
       <div class="hero-logo-wrap">
         <img src="/logo-correcto.png" alt="Dulcería El Líder Logo" class="hero-logo" />
       </div>
+      <!-- Hero Title: candy gradient sobre forma de texto con drop-shadow por línea -->
       <h1 class="hero-title" aria-label="Tu Cake Soñado, Hecho Realidad">
         <span class="hero-line hero-line-top">Tu Cake Soñado,</span>
         <span class="hero-line hero-line-bottom">Hecho Realidad</span>
@@ -409,7 +410,7 @@ const pillars = [
     /* Padding lateral y vertical amplio para que las colas de las letras cursivas nunca se corten */
     padding: 0.12em 0.5em 0.22em;
     overflow: visible;
-    /* Gradiente sobre forma de texto (background-clip: text), con fallback sólido cream por compatibilidad móvil */
+    /* Gradiente Candy sobre forma de texto (background-clip: text), con fallback sólido cream por compatibilidad móvil */
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background: linear-gradient(
@@ -421,10 +422,11 @@ const pillars = [
       #FF1A75 85%,
       #D4145A 100%
     );
-    /* Fallback sólido en caso de que el navegador no soporte background-clip:text */
-    color: #FFF6EB;
+    /* Sombra por línea: oscuridad base + halo fucsia externo */
     filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.8))
             drop-shadow(0 10px 28px rgba(232, 25, 108, 0.6));
+    /* Fallback sólido crema: cuando el navegador ignora background-clip:text (ej. iOS Safari) */
+    color: #FFF6EB;
   }
 
   .hero-line-top {

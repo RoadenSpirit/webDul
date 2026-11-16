@@ -10,7 +10,7 @@ const initialCatalog = await getFullCatalogFromDb();
   <div id="admin-login-screen" class="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center p-4">
     <div class="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-8 max-w-md w-full shadow-2xl text-center space-y-6">
       <div class="w-20 h-20 mx-auto rounded-full p-1 bg-gradient-to-tr from-[var(--primary)] to-[var(--accent)] shadow-lg">
-        <img src="/logo-correcto.png" alt="Logo" class="w-full h-full object-cover rounded-full" />
+        <img src="/logo-admin.webp" alt="Logo" class="w-full h-full object-cover rounded-full" />
       </div>
       <div>
         <h1 class="text-2xl font-black text-white font-[var(--font-display)]">Acceso Administrativo</h1>
@@ -41,7 +41,7 @@ const initialCatalog = await getFullCatalogFromDb();
     <header class="bg-[var(--bg-secondary)] border-b border-[var(--border-color)] px-4 sm:px-6 py-3.5 sticky top-0 z-40 shadow-md">
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-4 flex-wrap">
         <div class="flex items-center gap-3">
-          <img src="/logo-correcto.png" alt="Logo" class="w-10 h-10 rounded-full border border-white/20" />
+          <img src="/logo-admin.webp" alt="Logo" class="w-10 h-10 rounded-full border border-white/20" />
           <div>
             <h2 class="text-base sm:text-lg font-black font-[var(--font-display)]">Dulcería El Líder · Panel Total</h2>
             <span class="text-[11px] text-[var(--accent-light)] font-semibold">Edición completa de productos y opciones</span>
@@ -659,16 +659,14 @@ const initialCatalog = await getFullCatalogFromDb();
               />
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs text-white/60 font-bold">Precio Base:</span>
-                <div class="inline-flex items-center gap-1 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-2 py-0.5 focus-within:border-[var(--primary)] transition-colors">
-                  <span class="text-xs font-black text-[var(--accent-light)]">$</span>
-                  <input 
-                    type="number" 
-                    class="base-price-input w-20 bg-transparent text-xs font-black text-[var(--accent-light)] outline-none text-right" 
-                    data-product-id="${product.id}" 
-                    value="${product.base_price}" 
-                    title="Modifica el precio base directamente"
-                  />
-                  <span class="text-[10px] font-bold text-white/60">CUP</span>
+                <div class="inline-flex items-center gap-1 bg-[var(--bg-primary)]/50 border border-[var(--border-color)]/50 rounded-lg px-2 py-0.5">
+                  <span class="text-xs font-black text-[var(--neutral-cream)]/60">$</span>
+                  <span 
+                    class="base-price-display w-20 text-xs font-black text-[var(--neutral-cream)]/60 text-right select-none" 
+                    data-product-id="${product.id}"
+                    title="Precio determinado por la opción Harina del Tipo de Masa"
+                  >${product.base_price}</span>
+                  <span class="text-[10px] font-bold text-white/40">CUP</span>
                 </div>
 
                 <select 
@@ -734,19 +732,21 @@ const initialCatalog = await getFullCatalogFromDb();
       });
     });
 
-    // Handlers de edición de precio base
-    tableBody.querySelectorAll('.base-price-input').forEach(inp => {
-      inp.addEventListener('change', (e) => {
-        const target = e.target;
-        const productId = target.getAttribute('data-product-id');
-        const newPrice = parseInt(target.value || '0');
-        const product = (catalog.products || []).find(p => p.id === productId);
-        if (product && newPrice >= 0) {
-          product.base_price = newPrice;
-          persistLocal();
+    // Sincronizar precios base desde Masa Harina → Base Price display
+    const syncBasePricesFromMasa = () => {
+      document.querySelectorAll('.base-price-display').forEach(el => {
+        const pid = el.dataset.productId;
+        const product = catalog.products?.find(p => p.id === pid);
+        if (!product) return;
+        const harinaPO = catalog.product_options?.find(po =>
+          po.product_id === pid && po.option_id === 'masa' && po.option_value_id === 'masa-harina'
+        );
+        if (harinaPO) {
+          product.base_price = harinaPO.direct_price;
         }
+        el.textContent = product.base_price.toLocaleString();
       });
-    });
+    };
 
     // Handlers de cambio de tipo
     tableBody.querySelectorAll('.prod-type-select').forEach(sel => {
@@ -798,6 +798,8 @@ const initialCatalog = await getFullCatalogFromDb();
         openOptionModal(productId, null);
       });
     });
+    // Sincronizar precios base al renderizar tabla
+    syncBasePricesFromMasa();
   };
 
   // Abrir Modal de Opciones
@@ -855,67 +857,8 @@ const initialCatalog = await getFullCatalogFromDb();
   const renderModalValues = (optId) => {
     if (!modalValuesList || !optId) return;
     const optObj = (catalog.options || []).find(o => o.id === optId);
-    const isBooleanOpt = optId === 'altura' || optObj?.is_boolean === true;
     const addValueSection = document.getElementById('modal-add-value-section');
     const valuesHeader = document.getElementById('modal-values-header');
-
-    if (isBooleanOpt) {
-      if (addValueSection) addValueSection.classList.add('hidden');
-      if (valuesHeader) {
-        valuesHeader.innerHTML = `
-          <label class="block text-xs font-bold text-[var(--accent-light)]">Opción Booleana Directa (Sin medidas)</label>
-          <span class="text-[10px] text-[var(--neutral-cream)]/70">Actívala y fija el precio para masa doble</span>
-        `;
-      }
-
-      // Asegurar que exista el valor booleano único 'altura-doble'
-      if (!catalog.option_values) catalog.option_values = [];
-      let boolVal = catalog.option_values.find(v => v.id === 'altura-doble');
-      if (!boolVal) {
-        boolVal = { id: 'altura-doble', option_id: optId, name: 'Masa Doble', is_base: false };
-        catalog.option_values.push(boolVal);
-      }
-
-      const product = (catalog.products || []).find(p => p.id === editingProductId);
-      const baseP = product ? product.base_price : 0;
-      const currentPO = (catalog.product_options || []).find(
-        po => po.product_id === editingProductId && po.option_id === optId && po.option_value_id === 'altura-doble'
-      );
-      const isChecked = !!currentPO;
-      const currentPrice = currentPO ? currentPO.direct_price : baseP;
-
-      modalValuesList.innerHTML = `
-        <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--primary)]/40 shadow-inner">
-          <label class="flex items-center gap-2.5 cursor-pointer select-none">
-            <input type="checkbox" class="modal-val-toggle w-4 h-4 rounded text-[var(--primary)] cursor-pointer" data-val-id="altura-doble" ${isChecked ? 'checked' : ''} />
-            <div>
-              <span class="text-sm font-black text-white block">Habilitar Masa Doble</span>
-              <span class="text-[10px] text-[var(--neutral-cream)]/70">Valor booleano directo para este cake</span>
-            </div>
-          </label>
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-[var(--accent-light)] font-bold">Precio Doble:</span>
-            <input 
-              type="number" 
-              class="modal-val-price w-28 px-3 py-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg text-right text-sm font-black text-[var(--accent-light)] outline-none focus:border-[var(--primary)]" 
-              data-val-id="altura-doble" 
-              value="${currentPrice}" 
-              placeholder="Precio CUP" 
-            />
-            <span class="text-xs text-white/70 font-bold">CUP</span>
-          </div>
-        </div>
-      `;
-
-      modalValuesList.querySelectorAll('.modal-val-price').forEach(inp => {
-        inp.addEventListener('input', (e) => {
-          const valId = (e.target).getAttribute('data-val-id');
-          const chk = modalValuesList.querySelector(`.modal-val-toggle[data-val-id="${valId}"]`);
-          if (chk && !chk.checked) chk.checked = true;
-        });
-      });
-      return;
-    }
 
     if (addValueSection) addValueSection.classList.remove('hidden');
     if (valuesHeader) {
@@ -929,31 +872,69 @@ const initialCatalog = await getFullCatalogFromDb();
     const product = (catalog.products || []).find(p => p.id === editingProductId);
     const baseP = product ? product.base_price : 0;
 
-    // Regla de Negocio: Si la opción es 'masa', Harina SIEMPRE debe estar garantizada como opción base al precio base del producto
+    // Regla de Negocio: Si la opción es 'masa', generar valores DOBLE automáticamente por cada tipo de masa
     if (optId === 'masa') {
       if (!catalog.option_values) catalog.option_values = [];
+      // Asegurar Harina
       let harinaVal = catalog.option_values.find(v => v.id === 'masa-harina');
       if (!harinaVal) {
         harinaVal = { id: 'masa-harina', option_id: 'masa', name: 'Harina', is_base: true };
         catalog.option_values.unshift(harinaVal);
       }
-      // Si el producto no tiene aún asignada Harina en product_options, preasignarla automáticamente
-      if (!catalog.product_options) catalog.product_options = [];
-      const hasHarina = catalog.product_options.find(
-        po => po.product_id === editingProductId && po.option_id === 'masa' && po.option_value_id === 'masa-harina'
-      );
-      if (!hasHarina) {
-        catalog.product_options.unshift({
-          product_id: editingProductId,
-          option_id: 'masa',
-          option_value_id: 'masa-harina',
-          option_name: 'Tipo de Masa',
-          option_value_name: 'Harina',
-          direct_price: baseP,
-          is_enabled: true,
-          is_base: true
-        });
+      // Generar variantes DOBLE si no existen
+      const masaTypes = [
+        { single: 'masa-harina', doble: 'masa-harina-doble', nameSingle: 'Harina', nameDoble: 'Harina Doble' },
+        { single: 'masa-maicena', doble: 'masa-maicena-doble', nameSingle: 'Maicena', nameDoble: 'Maicena Doble' },
+        { single: 'masa-capuchino', doble: 'masa-capuchino-doble', nameSingle: 'Capuchino', nameDoble: 'Capuchino Doble' }
+      ];
+      for (const mt of masaTypes) {
+        const singleVal = catalog.option_values.find(v => v.id === mt.single);
+        if (!singleVal) continue;
+        let dobleVal = catalog.option_values.find(v => v.id === mt.doble);
+        if (!dobleVal) {
+          // Calcular precio doble como 2x el precio simple (o precio actual si ya existe en product_options)
+          const existingPO = catalog.product_options?.find(po =>
+            po.product_id === editingProductId && po.option_id === 'masa' && po.option_value_id === mt.single
+          );
+          const doblePrice = existingPO ? Math.round(existingPO.direct_price * 2) : baseP * 2;
+          dobleVal = { id: mt.doble, option_id: 'masa', name: mt.nameDoble, is_base: false };
+          catalog.option_values.push(dobleVal);
+          // Crear product_option con precio calculado
+          if (!catalog.product_options) catalog.product_options = [];
+          const existsDoble = catalog.product_options.find(po =>
+            po.product_id === editingProductId && po.option_id === 'masa' && po.option_value_id === mt.doble
+          );
+          if (!existsDoble) {
+            catalog.product_options.push({
+              product_id: editingProductId,
+              option_id: 'masa',
+              option_value_id: mt.doble,
+              option_name: 'Tipo de Masa',
+              option_value_name: mt.nameDoble,
+              direct_price: doblePrice,
+              is_enabled: true,
+              is_base: false
+            });
+          }
+        }
       }
+      // Actualizar base_price desde masa-harina
+      const harinaPO = catalog.product_options?.find(po =>
+        po.product_id === editingProductId && po.option_id === 'masa' && po.option_value_id === 'masa-harina'
+      );
+      if (harinaPO) product.base_price = harinaPO.direct_price;
+      syncBasePricesFromMasa();
+    }
+
+    // Eliminar opción 'altura' obsoleta del catálogo global si existe
+    if (catalog.options) {
+      catalog.options = catalog.options.filter(o => o.id !== 'altura');
+    }
+    if (catalog.option_values) {
+      catalog.option_values = catalog.option_values.filter(v => v.id !== 'altura-doble' && !v.id.startsWith('altura'));
+    }
+    if (catalog.product_options) {
+      catalog.product_options = catalog.product_options.filter(po => po.option_id !== 'altura');
     }
 
     let html = '';
@@ -1012,6 +993,10 @@ const initialCatalog = await getFullCatalogFromDb();
         const chk = modalValuesList.querySelector(`.modal-val-toggle[data-val-id="${valId}"]`);
         if (chk && !chk.checked) {
           chk.checked = true;
+        }
+        // Si es masa-harina, sincronizar precio base en tiempo real
+        if (valId === 'masa-harina') {
+          syncBasePricesFromMasa();
         }
       });
     });
@@ -1181,6 +1166,7 @@ const initialCatalog = await getFullCatalogFromDb();
       }
     });
 
+    syncBasePricesFromMasa();
     persistLocal();
     renderProductsTable();
     closeModal();
