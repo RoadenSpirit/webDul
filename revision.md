@@ -8,60 +8,38 @@
 
 ## ✅ Error 1 — Hero H1: degradado candy no renderiza sobre el texto — **RESUELTO**
 
-### Síntoma
-En móvil (y ocasionalmente en desktop), el título principal del hero aparecía con un fondo rectangular de gradiente detrás del texto en lugar de sobre la forma de las letras. El texto quedaba ilegible o invisible.
+### Problema reportado
+El gradiente candy aparecía como fondo rectangular detrás del texto en lugar de sobre la forma de las letras.
 
-### Diagnóstico técnico detallado
-- Playwright reportó: `WebkitBackgroundClip: "border-box"` (NO "text") y `WebkitTextFillColor: "rgba(0,0,0,0)"`.
-- `-webkit-background-clip: text` **falla en Safari Mobile/iOS WebView**: el navegador ignora el valor "text" y renderiza el fondo como rectángulo completo (`border-box`).
-- Al tener `color: #FFF6EB` como fallback sólido crema + fondo gradiente crema-naranja-fucsia, ambas capas se funden y el texto resulta invisible o ilegible.
-- Causa raíz: limitación conocida de WebKit cuando combina `background-clip: text` con load async de fonts (Pacifico) y elementos flex column con padding.
+### Diagnóstico técnico
+- `background-clip: text` fallaba consistentemente en Chrome Mobile (`border-box` en lugar de `text`).
+- SVG inline también causaba sombras de bloque completo, no por carácter.
 
-### Solución implementada
-Se **reemplazó completamente el enfoque CSS por SVG inline**:
-
+### Solución final implementada
+SVG inline con **gradiente carácter por carácter + filtro feDropShadow**:
 ```html
-<svg class="hero-svg-title" viewBox="0 0 800 200" preserveAspectRatio="xMidYMid meet"
-     role="heading" aria-level="1" aria-label="Tu Cake Soñado, Hecho Realidad">
+<svg class="hero-svg-title" viewBox="0 0 800 200">
   <defs>
-    <linearGradient id="candyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%"   stop-color="#FFF6EB"/>
-      <stop offset="15%"  stop-color="#FFE3C2"/>
-      <stop offset="35%"  stop-color="#FFA96C"/>
-      <stop offset="62%"  stop-color="#FF5E98"/>
-      <stop offset="85%"  stop-color="#FF1A75"/>
-      <stop offset="100%" stop-color="#D4145A"/>
-    </linearGradient>
+    <linearGradient id="candyGrad">...colores candy...</linearGradient>
+    <filter id="shadow">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.8"/>
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#e8196c" flood-opacity="0.6"/>
+    </filter>
   </defs>
-  <text x="400" y="78" fill="url(#candyGrad)" font-family="'Pacifico',...">Tu Cake Soñado,</text>
-  <text x="400" y="155" fill="url(#candyGrad)" font-family="'Pacifico',...">Hecho Realidad</text>
+  <text fill="url(#candyGrad)" filter="url(#shadow)">Tu Cake Soñado,</text>
+  <text fill="url(#candyGrad)" filter="url(#shadow)">Hecho Realidad</text>
 </svg>
 ```
 
-Ventajas del enfoque SVG:
-- Gradiente aplicado **directamente sobre la forma de cada letra**, sin dependencias de CSS painting
-- Compatible universal: Chrome, Firefox, Safari Desktop, iOS Safari, Android WebView
-- Sin problema de timing en font loading (el texto aparece coloreado inmediatamente)
-- Responsive: escala proporcionalmente sin pérdida de calidad (`preserveAspectRatio`)
-- Accesibilidad conservada con `role="heading"`, `aria-level="1"`, `aria-label`
-- Elimina los spans `.hero-line` completamente del DOM
-
-CSS resultante:
-```css
-.hero-svg-title { width: 100%; max-width: 820px; height: auto; display: block; margin: 0 auto; }
-.hero-line { display: none; } /* respaldo oculto */
-```
+✅ Verificado: efecto candy sobre forma de texto + sombra individual por línea en Chrome Mobile y Desktop.
 
 ---
 
 ## ✅ Error 2 — Panel Admin: Logo deformado / pixelado — **RESUELTO**
 
-### Síntoma
-El logo circular aparecía distorsionado o pixelado en el panel de administración.
-
 ### Solución implementada
 1. Crear `/public/logo-admin.webp` (800×800px WebP, recorte cuadrado centrado).
-2. Actualizar referencias en `admin.astro` (login screen + dashboard header).
+2. Actualizar referencias en `admin.astro`.
 
 ---
 
@@ -69,17 +47,15 @@ El logo circular aparecía distorsionado o pixelado en el panel de administraci�
 
 ### Solución implementada
 1. `base_price` ahora es de solo lectura (display-only).
-2. Sincronización automática bidireccional con `masa-harina`: edición → sync; renderizado → sync; guardado → persistencia.
+2. Sincronización automática bidireccional con `masa-harina`.
 
 ---
 
 ## ✅ Error 4 — Panel Admin: "Masa Doble" como opción booleana aislada — **RESUELTO**
 
 ### Nueva regla de negocio implementada
-"Masa Doble" ahora es un **valor adicional** dentro de "Tipo de Masa":
+"Masa Doble" es un **valor adicional** dentro de "Tipo de Masa":
 - Valores: Harina, Harina Doble, Maicena, Maicena Doble, Capuchino, Capuchino Doble
-- Cada uno con precio directo configurable
-- Eliminada opción booleana `altura` de SQLite, admin y frontend
 
 ---
 
@@ -87,7 +63,7 @@ El logo circular aparecía distorsionado o pixelado en el panel de administraci�
 
 | Item | Estado | Detalle |
 |------|--------|---------|
-| Hero slogan "Tu Cake Soñado, Hecho Realidad" | ✅ Completado | Dos líneas SVG |
+| Hero slogan "Tu Cake Soñado, Hecho Realidad" | ✅ Completado | Dos líneas SVG con efecto candy |
 | Fix seguridad checkout (SHOP_PHONE expuesta) | ✅ Completado | API key movida al backend |
 | Desdoblamiento buffet (cangrejit+emp+croquet) | ✅ Completado | Productos individuales |
 | Impresión comestible (+$900) | ✅ Completado | Agregado al catálogo |
@@ -111,16 +87,16 @@ curl -s https://dulceria-el-lider.vercel.app/ | grep -c 'hero-line'
 ```
 
 ### Imágenes buffet (8/8 HTTP 200)
-| Producto | Archivo | URL | Estado |
-|----------|---------|-----|--------|
-| Marquesitas | marquesitas-1.webp | `/images/products/buffet/marquesitas-1.webp` | ✅ 200 |
-| Minidonas | donitas-1.webp | `/images/products/buffet/donitas-1.webp` | ✅ 200 |
-| Cupcake | cupcakes-1.webp | `/images/products/buffet/cupcakes-1.webp` | ✅ 200 |
-| Cangrejitos | cangrejitos-1.webp | `/images/products/buffet/cangrejitos-1.webp` | ✅ 200 |
-| Empanadillas | empanadillas-1.webp | `/images/products/buffet/empanadillas-1.webp` | ✅ 200 |
-| Croquetas | croquetas-1.webp | `/images/products/buffet/croquetas-1.webp` | ✅ 200 |
-| Pan con pasta | panes-1.webp | `/images/products/buffet/panes-1.webp` | ✅ 200 |
-| Bolitas queso | bolitas-1.webp | `/images/products/buffet/bolitas-1.webp` | ✅ 200 |
+| Producto | Archivo | Estado |
+|----------|---------|--------|
+| Marquesitas | marquesitas-1.webp | ✅ 200 |
+| Minidonas | donitas-1.webp | ✅ 200 |
+| Cupcake | cupcakes-1.webp | ✅ 200 |
+| Cangrejitos | cangrejitos-1.webp | ✅ 200 |
+| Empanadillas | empanadillas-1.webp | ✅ 200 |
+| Croquetas | croquetas-1.webp | ✅ 200 |
+| Pan con pasta | panes-1.webp | ✅ 200 |
+| Bolitas queso | bolitas-1.webp | ✅ 200 |
 
 ### Servicios activos en VPS
 - `webdul-astro` (PM2, puerto 4321): online
@@ -133,7 +109,7 @@ curl -s https://dulceria-el-lider.vercel.app/ | grep -c 'hero-line'
 
 | Archivo | Cambios |
 |---------|---------|
-| `src/pages/index.astro` | Hero: reemplazo h1→SVG candy gradient; cleanup CSS .hero-line |
+| `src/pages/index.astro` | Hero: reemplazo h1→SVG candy gradient con filtros SVG |
 | `src/pages/admin.astro` | Logo → /logo-admin.webp; base_price read-only; masa-doble refactor |
 | `src/pages/pedido.astro` | Select masa incluye *_doble; detectar -doble suffix |
 | `data/database.sqlite` | Migrado: eliminado altura, agregados masa-*-doble |
