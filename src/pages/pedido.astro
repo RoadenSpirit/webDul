@@ -734,23 +734,46 @@ const initialCatalog = await getFullCatalogFromDb();
   };
 
   // Helper to build cohesive item title without fragmented surcharges
+  const getMasaTypeFromValue = (masaValId) => {
+    if (!masaValId) return null;
+    if (masaValId.includes('capuchino')) return 'capuchino';
+    if (masaValId.includes('maicena')) return 'maicena';
+    if (masaValId.includes('harina')) return 'harina';
+    return null;
+  };
+
   const getItemFullTitle = (item) => {
     let name = item.name;
     let parts = [];
 
     if (activeCatalog && activeCatalog.product_options && item.options) {
-      // Nueva estructura: options es un map de option_id -> option_value_id
+      const masaVal = item.options['masa'];
+      const masaDobleVal = item.options['masa-doble'];
+      const isDobleActive = !!masaDobleVal;
+
       Object.keys(item.options).forEach(optId => {
         const valId = item.options[optId];
+        if (!valId) return;
+        // Si masa doble está activa, el precio/título lo representa masa-doble; evitamos duplicar
+        if (optId === 'masa' && isDobleActive) {
+          // Mostrar solo el tipo de masa base como referencia
+          const basePo = activeCatalog.product_options.find(
+            po => po.product_id === item.id && po.option_id === 'masa' && po.option_value_id === valId
+          );
+          if (basePo) parts.push(`Tipo de Masa: ${basePo.option_value_name}`);
+          return;
+        }
         const poObj = activeCatalog.product_options.find(
           po => po.product_id === item.id && po.option_id === optId && po.option_value_id === valId
         );
-        if (poObj && !poObj.is_base) {
-          parts.push(`${poObj.option_name}: ${poObj.option_value_name}`);
+        if (poObj) {
+          // Mostrar masa-doble siempre que esté activa, y otras opciones no-base
+          if (optId === 'masa-doble' || !poObj.is_base) {
+            parts.push(`${poObj.option_name}: ${poObj.option_value_name}`);
+          }
         }
       });
     } else {
-      // Fallback para compatibilidad con estructura anterior
       if (item.attributes) {
         Object.keys(item.attributes).forEach(attrId => {
           const optId = item.attributes[attrId];
@@ -895,7 +918,7 @@ const initialCatalog = await getFullCatalogFromDb();
   const calculateItemUnitPrice = (item) => {
     let unit = item.price || 0;
 
-    // 1. Prioridad: Buscar en product_combinations explícitos (ej: capuchino + doble = 9700)
+    // 1. Prioridad: Buscar en product_combinations explícitos
     if (activeCatalog && activeCatalog.product_combinations && item.options) {
       const combos = activeCatalog.product_combinations.filter(c => c.product_id === item.id);
       for (const combo of combos) {
@@ -910,36 +933,49 @@ const initialCatalog = await getFullCatalogFromDb();
       }
     }
 
-    // 2. Si no hay combo multi-opción, buscar en product_options individuales
+    // 2. Calcular desde product_options: masa-doble (si activa) define precio, sino masa base
     if (activeCatalog && activeCatalog.product_options && item.options) {
-      const optEntries = Object.entries(item.options);
       const prodOpts = activeCatalog.product_options.filter(
         po => po.product_id === item.id && po.is_enabled
       );
 
-      // Si el cliente seleccionó alguna opción no-base, tomar su precio directo
-      let foundDirectPrice = null;
-      for (const [optId, valId] of optEntries) {
-        const match = prodOpts.find(po => po.option_id === optId && po.option_value_id === valId);
-        if (match && !match.is_base) {
-          foundDirectPrice = match.direct_price;
-          break;
+      const masaDobleVal = item.options['masa-doble'];
+      if (masaDobleVal) {
+        const dobleOpt = prodOpts.find(po => po.option_id === 'masa-doble' && po.option_value_id === masaDobleVal);
+        if (dobleOpt) {
+          unit = dobleOpt.direct_price;
+        } else {
+          // Fallback: precio de masa simple
+          const masaVal = item.options['masa'];
+          const masaOpt = prodOpts.find(po => po.option_id === 'masa' && po.option_value_id === masaVal);
+          unit = masaOpt ? masaOpt.direct_price : (prodOpts.find(po => po.is_base)?.direct_price || unit);
+        }
+      } else {
+        // Sin doble: usar precio de masa seleccionada o cualquier opción no-base seleccionada
+        let foundPrice = null;
+        for (const [optId, valId] of Object.entries(item.options)) {
+          if (!valId || optId === 'masa-doble') continue;
+          const match = prodOpts.find(po => po.option_id === optId && po.option_value_id === valId);
+          if (match) {
+            // Priorizar masa si existe, sino primera opción
+            if (optId === 'masa' || foundPrice === null) foundPrice = match.direct_price;
+          }
+        }
+        if (foundPrice !== null) {
+          unit = foundPrice;
+        } else {
+          const baseOpt = prodOpts.find(po => po.is_base);
+          if (baseOpt) unit = baseOpt.direct_price;
         }
       }
 
-      if (foundDirectPrice !== null) {
-        unit = foundDirectPrice;
-      } else {
-        const baseOpt = prodOpts.find(po => po.is_base);
-        if (baseOpt) unit = baseOpt.direct_price;
-      }
+      // Otras opciones no-base (excluyendo masa y masa-doble) podrían sumar - por ahora precio directo ya cubre
     } else {
       // Fallback a reglas históricas
       const rule = RULES[item.id];
       if (rule) {
         const selectedDough = rule.doughs?.find(d => d.id === item.dough) || rule.doughs?.[0];
         unit = selectedDough ? selectedDough.price : rule.basePrice;
-        // Detectar doble altura por selección de masa con sufijo '-doble'
         const selectedMasa = item.options?.masa;
         if (selectedMasa && selectedMasa.endsWith('-doble') && rule.hasDouble) {
           unit += (rule.doublePrice || 0);
@@ -1098,6 +1134,8 @@ const initialCatalog = await getFullCatalogFromDb();
       const globalIdx = cart.indexOf(item);
       let dynamicAttributesHtml = '';
 
+      if (!item.options) item.options = {};
+
       // Obtener opciones asignadas dinámicamente desde el catálogo activo
       if (activeCatalog && activeCatalog.product_options) {
         const prodOpts = activeCatalog.product_options.filter(po => po.product_id === item.id && po.is_enabled);
@@ -1115,41 +1153,108 @@ const initialCatalog = await getFullCatalogFromDb();
           optGroups[po.option_id].values.push(po);
         });
 
-        // Renderizar opciones: Todas como select (las variantes doble ahora son valores dentro de cada opción)
-        Object.keys(optGroups).forEach(optId => {
-          const group = optGroups[optId];
-          // Opciones de Masa u otras (Harina preseleccionada por defecto)
+        // Renderizar primero Tipo de Masa (select), luego Masa Doble (checkbox subordinado), luego el resto
+        const renderMasaSelect = (group) => {
           const baseValue = group.values.find(po => po.is_base)?.option_value_id || group.values[0]?.option_value_id;
-          const currentSelected = (item.options && item.options[optId]) ? item.options[optId] : baseValue;
+          const currentSelected = item.options[group.optId] || baseValue;
+          if (!item.options[group.optId]) item.options[group.optId] = currentSelected;
 
           dynamicAttributesHtml += `
-            <div class="flex flex-col gap-2">
-              <label for="opt-${optId}-${globalIdx}" class="flex items-center gap-1.5 text-sm font-bold text-[var(--text-primary)]">
+            <div class="flex flex-col gap-2" data-opt-group="masa" data-index="${globalIdx}">
+              <label for="opt-${group.optId}-${globalIdx}" class="flex items-center gap-1.5 text-sm font-bold text-[var(--text-primary)]">
                 <svg class="w-4 h-4 text-[var(--accent-light)] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                 </svg>
                 Elige ${group.optName}:
               </label>
               <div class="relative w-full">
-                <select class="dynamic-attr-field w-full px-4 py-3 pr-10 bg-[var(--bg-primary)] border-2 border-[var(--border-color)] rounded-xl text-sm text-[var(--text-primary)] focus:border-[var(--accent-color)] focus:ring-4 focus:ring-[var(--accent-color)]/10 transition-all outline-none cursor-pointer appearance-none font-bold shadow-sm" data-index="${globalIdx}" data-opt-id="${optId}" id="opt-${optId}-${globalIdx}">
+                <select class="dynamic-attr-field w-full px-4 py-3 pr-10 bg-[var(--bg-primary)] border-2 border-[var(--border-color)] rounded-xl text-sm text-[var(--text-primary)] focus:border-[var(--accent-color)] focus:ring-4 focus:ring-[var(--accent-color)]/10 transition-all outline-none cursor-pointer appearance-none font-bold shadow-sm" data-index="${globalIdx}" data-opt-id="${group.optId}" id="opt-${group.optId}-${globalIdx}">
                   ${group.values.map(po => {
-                    const priceSuffix = (!po.is_base) ? ` ($${po.direct_price} CUP)` : '';
-                    return `
-                      <option value="${po.option_value_id}" ${currentSelected === po.option_value_id ? 'selected' : ''}>
-                        ${po.option_value_name}${priceSuffix}
-                      </option>
-                    `;
+                    const priceSuffix = (!po.is_base) ? ` ($${formatMiles(po.direct_price)} CUP)` : '';
+                    return `<option value="${po.option_value_id}" ${currentSelected === po.option_value_id ? 'selected' : ''}>${po.option_value_name}${priceSuffix}</option>`;
                   }).join('')}
                 </select>
                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-[var(--accent-light)]">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                  </svg>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
                 </div>
               </div>
             </div>
           `;
+        };
+
+        const renderMasaDobleCheckbox = (group) => {
+          const currentMasa = item.options['masa'] || 'masa-harina';
+          const masaType = getMasaTypeFromValue(currentMasa);
+          const matchingDoble = group.values.find(po => getMasaTypeFromValue(po.option_value_id) === masaType);
+          const isChecked = !!item.options['masa-doble'];
+
+          // Sincronizar valor de masa-doble con el tipo de masa actual
+          if (matchingDoble && isChecked) {
+            item.options['masa-doble'] = matchingDoble.option_value_id;
+          } else if (!matchingDoble) {
+            delete item.options['masa-doble'];
+          }
+
+          const label = matchingDoble ? `${matchingDoble.option_value_name} ($${formatMiles(matchingDoble.direct_price)} CUP)` : 'Masa Doble (seleccione tipo de masa)';
+          const disabled = !matchingDoble;
+
+          dynamicAttributesHtml += `
+            <div class="flex flex-col gap-2" data-opt-group="masa-doble" data-index="${globalIdx}">
+              <label class="inline-flex items-center gap-3 w-full bg-[var(--bg-primary)] border-2 border-[var(--border-color)] hover:border-[var(--accent-color)] p-3 rounded-xl cursor-pointer transition-colors ${disabled ? 'opacity-50 cursor-not-allowed' : ''}">
+                <input 
+                  type="checkbox" 
+                  class="masa-doble-checkbox w-4 h-4 text-[var(--accent-color)] border-[var(--border-color)] rounded focus:ring-[var(--accent-color)] cursor-pointer" 
+                  data-index="${globalIdx}" 
+                  id="opt-masa-doble-${globalIdx}"
+                  ${isChecked && matchingDoble ? 'checked' : ''}
+                  ${disabled ? 'disabled' : ''}
+                />
+                <span class="text-sm font-bold text-[var(--text-primary)] flex-grow flex items-center justify-between">
+                  <span>Masa Doble</span>
+                  <span class="text-xs text-[var(--accent-light)] font-black masa-doble-label" data-index="${globalIdx}">${label}</span>
+                </span>
+              </label>
+              <p class="text-[11px] text-[var(--text-secondary)]">Se actualiza automáticamente según el tipo de masa seleccionado.</p>
+            </div>
+          `;
+        };
+
+        const renderGenericOption = (group) => {
+          const baseValue = group.values.find(po => po.is_base)?.option_value_id || group.values[0]?.option_value_id;
+          const currentSelected = item.options[group.optId] || baseValue;
+          if (!item.options[group.optId]) item.options[group.optId] = currentSelected;
+
+          dynamicAttributesHtml += `
+            <div class="flex flex-col gap-2">
+              <label for="opt-${group.optId}-${globalIdx}" class="flex items-center gap-1.5 text-sm font-bold text-[var(--text-primary)]">
+                <svg class="w-4 h-4 text-[var(--accent-light)] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                Elige ${group.optName}:
+              </label>
+              <div class="relative w-full">
+                <select class="dynamic-attr-field w-full px-4 py-3 pr-10 bg-[var(--bg-primary)] border-2 border-[var(--border-color)] rounded-xl text-sm text-[var(--text-primary)] focus:border-[var(--accent-color)] focus:ring-4 focus:ring-[var(--accent-color)]/10 transition-all outline-none cursor-pointer appearance-none font-bold shadow-sm" data-index="${globalIdx}" data-opt-id="${group.optId}" id="opt-${group.optId}-${globalIdx}">
+                  ${group.values.map(po => {
+                    const priceSuffix = (!po.is_base) ? ` ($${formatMiles(po.direct_price)} CUP)` : '';
+                    return `<option value="${po.option_value_id}" ${currentSelected === po.option_value_id ? 'selected' : ''}>${po.option_value_name}${priceSuffix}</option>`;
+                  }).join('')}
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-[var(--accent-light)]">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                </div>
+              </div>
+            </div>
+          `;
+        };
+
+        // Orden: masa, masa-doble, resto
+        if (optGroups['masa']) renderMasaSelect(optGroups['masa']);
+        if (optGroups['masa-doble']) renderMasaDobleCheckbox(optGroups['masa-doble']);
+        Object.keys(optGroups).forEach(optId => {
+          if (optId === 'masa' || optId === 'masa-doble') return;
+          renderGenericOption(optGroups[optId]);
         });
+
       } else {
         // Fallback a reglas fijas si no hubiese catálogo activo
         const rule = RULES[item.id];
@@ -1266,9 +1371,80 @@ const initialCatalog = await getFullCatalogFromDb();
         if (!cart[idx].options) cart[idx].options = {};
         cart[idx].options[optId] = target.value;
         
-        // Mantener compatibilidad con masa
         if (optId === 'masa') {
           cart[idx].dough = target.value;
+          // Si masa-doble está activa, sincronizar su valor al tipo de masa correspondiente
+          if (cart[idx].options['masa-doble']) {
+            const masaType = getMasaTypeFromValue(target.value);
+            const dobleVal = `masa-doble-${masaType}`;
+            const prodOpts = (activeCatalog?.product_options || []).filter(po => po.product_id === cart[idx].id && po.option_id === 'masa-doble' && po.is_enabled);
+            const match = prodOpts.find(po => po.option_value_id === dobleVal);
+            if (match) {
+              cart[idx].options['masa-doble'] = dobleVal;
+            } else {
+              // El producto no tiene esa masa doble disponible → desactivar
+              delete cart[idx].options['masa-doble'];
+            }
+            // Actualizar UI del checkbox y label
+            const chk = document.getElementById(`opt-masa-doble-${idx}`);
+            const label = document.querySelector(`.masa-doble-label[data-index="${idx}"]`);
+            if (chk && match) {
+              chk.disabled = false;
+              chk.checked = true;
+              chk.closest('label')?.classList.remove('opacity-50', 'cursor-not-allowed');
+              if (label) label.textContent = `${match.option_value_name} ($${formatMiles(match.direct_price)} CUP)`;
+            } else if (chk) {
+              chk.checked = false;
+              chk.disabled = true;
+              chk.closest('label')?.classList.add('opacity-50', 'cursor-not-allowed');
+              if (label) label.textContent = 'Masa Doble (no disponible para esta masa)';
+            }
+          } else {
+            // Actualizar label aunque no esté checked
+            const masaType = getMasaTypeFromValue(target.value);
+            const dobleVal = `masa-doble-${masaType}`;
+            const prodOpts = (activeCatalog?.product_options || []).filter(po => po.product_id === cart[idx].id && po.option_id === 'masa-doble' && po.is_enabled);
+            const match = prodOpts.find(po => po.option_value_id === dobleVal);
+            const chk = document.getElementById(`opt-masa-doble-${idx}`);
+            const label = document.querySelector(`.masa-doble-label[data-index="${idx}"]`);
+            if (chk && label) {
+              if (match) {
+                chk.disabled = false;
+                chk.closest('label')?.classList.remove('opacity-50', 'cursor-not-allowed');
+                label.textContent = `${match.option_value_name} ($${formatMiles(match.direct_price)} CUP)`;
+              } else {
+                chk.disabled = true;
+                chk.checked = false;
+                chk.closest('label')?.classList.add('opacity-50', 'cursor-not-allowed');
+                label.textContent = 'Masa Doble (no disponible para esta masa)';
+              }
+            }
+          }
+        }
+        updateTotals();
+      });
+    });
+
+    // Masa Doble checkbox (subordinado a Tipo de Masa)
+    document.querySelectorAll('.masa-doble-checkbox').forEach(checkbox => {
+      checkbox.addEventListener('change', (e) => {
+        const target = e.target;
+        const idx = parseInt(target.getAttribute('data-index') || '0');
+        if (!cart[idx].options) cart[idx].options = {};
+        
+        if (target.checked) {
+          const masaType = getMasaTypeFromValue(cart[idx].options['masa']);
+          const dobleVal = `masa-doble-${masaType}`;
+          const prodOpts = (activeCatalog?.product_options || []).filter(po => po.product_id === cart[idx].id && po.option_id === 'masa-doble' && po.is_enabled);
+          const match = prodOpts.find(po => po.option_value_id === dobleVal);
+          if (match) {
+            cart[idx].options['masa-doble'] = dobleVal;
+          } else {
+            target.checked = false;
+            delete cart[idx].options['masa-doble'];
+          }
+        } else {
+          delete cart[idx].options['masa-doble'];
         }
         updateTotals();
       });

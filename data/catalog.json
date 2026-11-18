@@ -309,11 +309,6 @@
       "description": "Selecciona la masa base de tu cake"
     },
     {
-      "id": "altura",
-      "name": "Altura Doble",
-      "description": "Doble masa para mayor rendimiento y volumen"
-    },
-    {
       "id": "panetela",
       "name": "Medidas de Panetela",
       "description": "Distribución de pisos"
@@ -322,6 +317,11 @@
       "id": "sabor",
       "name": "Sabor de Cobertura / Relleno",
       "description": "Sabor preferido"
+    },
+    {
+      "id": "masa-doble",
+      "name": "Masa Doble",
+      "description": "Opción de masa doble subordinada al tipo de masa"
     }
   ],
   "option_values": [
@@ -341,12 +341,6 @@
       "id": "masa-capuchino",
       "option_id": "masa",
       "name": "Capuchino",
-      "is_base": false
-    },
-    {
-      "id": "altura-doble",
-      "option_id": "altura",
-      "name": "Masa Doble",
       "is_base": false
     },
     {
@@ -372,9 +366,157 @@
       "option_id": "sabor",
       "name": "Chocolate",
       "is_base": false
+    },
+    {
+      "id": "masa-doble-harina",
+      "option_id": "masa-doble",
+      "name": "Doble Harina",
+      "is_base": false
+    },
+    {
+      "id": "masa-doble-maicena",
+      "option_id": "masa-doble",
+      "name": "Doble Maicena",
+      "is_base": false
+    },
+    {
+      "id": "masa-doble-capuchino",
+      "option_id": "masa-doble",
+      "name": "Doble Capuchino",
+      "is_base": false
     }
   ],
   "product_options": [
+    {
+      "product_id": "minicake-15",
+      "option_id": "masa",
+      "option_value_id": "masa-harina",
+      "option_name": "Tipo de Masa",
+      "option_value_name": "Harina",
+      "direct_price": 3000,
+      "is_enabled": true,
+      "is_base": true
+    },
+    {
+      "product_id": "minicake-15",
+      "option_id": "masa",
+      "option_value_id": "masa-maicena",
+      "option_name": "Tipo de Masa",
+      "option_value_name": "Maicena",
+      "direct_price": 3500,
+      "is_enabled": true,
+      "is_base": false
+    },
+    {
+      "product_id": "minicake-15",
+      "option_id": "masa",
+      "option_value_id": "masa-capuchino",
+      "option_name": "Tipo de Masa",
+      "option_value_name": "Capuchino",
+      "direct_price": 5000,
+      "is_enabled": true,
+      "is_base": false
+    },
+    {
+      "product_id": "cake-22",
+      "option_id": "masa",
+      "option_value_id": "masa-harina",
+      "option_name": "Tipo de Masa",
+      "option_value_name": "Harina",
+      "direct_price": 4200,
+      "is_enabled": true,
+      "is_base": true
+    },
+    {
+      "product_id": "cake-22",
+      "option_id": "masa",
+      "option_value_id": "masa-maicena",
+      "option_name": "Tipo de Masa",
+      "option_value_name": "Maicena",
+      "direct_price": 4300,
+      "is_enabled": true,
+      "is_base": false
+    },
+    {
+      "product_id": "cake-22",
+      "option_id": "masa",
+      "option_value_id": "masa-capuchino",
+      "option_name": "Tipo de Masa",
+      "option_value_name": "Capuchino",
+      "direct_price": 7100,
+      "is_enabled": true,
+      "is_base": false
+    },
+    {
+      "product_id": "cake-25",
+      "option_id": "masa",
+      "option_value_id": "masa-harina",
+      "option_name": "Tipo de Masa",
+      "option_value_name": "Harina",
+      "direct_price": 7300,
+      "is_enabled": true,
+      "is_base": true
+    },
+    {
+      "product_id": "cake-25",
+      "option_id": "masa",
+      "option_value_id": "masa-maicena",
+      "option_name": "Tipo de Masa",
+      "option_value_name": "Maicena",
+      "direct_price": 7700,
+      "is_enabled": true,
+      "is_base": false
+    },
+    {
+      "product_id": "cake-25",
+      "option_id": "masa",
+      "option_value_id": "masa-capuchino",
+      "option_name": "Tipo de Masa",
+      "option_value_name": "Capuchino",
+      "direct_price": 13000,
+      "is_enabled": true,
+      "is_base": false
+    },
+    {
+      "product_id": "cake-30",
+      "option_id": "masa",
+      "option_value_id": "masa-harina",
+      "option_name": "Tipo de Masa",
+      "option_value_name": "Harina",
+      "direct_price": 15100,
+      "is_enabled": true,
+      "is_base": true
+    },
+    {
+      "product_id": "cake-36",
+      "option_id": "masa",
+      "option_value_id": "masa-harina",
+      "option_name": "Tipo de Masa",
+      "option_value_name": "Harina",
+      "direct_price": 19500,
+      "is_enabled": true,
+      "is_base": true
+    },
+    {
+      "product_id": "medio-cake-bandeja",
+      "option_id": "masa",
+      "option_value_id": "masa-harina",
+      "option_name": "Tipo de Masa",
+      "option_value_name": "Harina",
+      "direct_price": 7500,
+      "is_enabled": true,
+      "is_base": true
+    },
+    {
+      "product_id": "medio-cake-bandeja",
+      "option_id": "masa",
+      "option_value_id": "masa-maicena",
+      "option_name": "Tipo de Masa",
+      "option_value_name": "Maicena",
+      "direct_price": 8500,
+      "is_enabled": true,
+      "is_base": false
+    },
     {
       "product_id": "cake-bandeja",
       "option_id": "masa",
@@ -497,201 +639,101 @@
     },
     {
       "product_id": "minicake-15",
-      "option_id": "masa",
-      "option_value_id": "masa-harina",
-      "option_name": "Tipo de Masa",
-      "option_value_name": "Harina",
-      "direct_price": 3000,
-      "is_enabled": true,
-      "is_base": true
-    },
-    {
-      "product_id": "minicake-15",
-      "option_id": "masa",
-      "option_value_id": "masa-maicena",
-      "option_name": "Tipo de Masa",
-      "option_value_name": "Maicena",
-      "direct_price": 3500,
-      "is_enabled": true,
-      "is_base": false
-    },
-    {
-      "product_id": "minicake-15",
-      "option_id": "masa",
-      "option_value_id": "masa-capuchino",
-      "option_name": "Tipo de Masa",
-      "option_value_name": "Capuchino",
-      "direct_price": 5000,
-      "is_enabled": true,
-      "is_base": false
-    },
-    {
-      "product_id": "minicake-15",
-      "option_id": "altura",
-      "option_value_id": "altura-doble",
-      "option_name": "Altura Doble",
-      "option_value_name": "Masa Doble",
+      "option_id": "masa-doble",
+      "option_value_id": "masa-doble-harina",
+      "option_name": "Masa Doble",
+      "option_value_name": "Doble Harina",
       "direct_price": 4300,
       "is_enabled": true,
       "is_base": false
     },
     {
-      "product_id": "cake-22",
-      "option_id": "masa",
-      "option_value_id": "masa-harina",
-      "option_name": "Tipo de Masa",
-      "option_value_name": "Harina",
-      "direct_price": 4200,
+      "product_id": "minicake-15",
+      "option_id": "masa-doble",
+      "option_value_id": "masa-doble-maicena",
+      "option_name": "Masa Doble",
+      "option_value_name": "Doble Maicena",
+      "direct_price": 6300,
       "is_enabled": true,
-      "is_base": true
+      "is_base": false
     },
     {
-      "product_id": "cake-22",
-      "option_id": "masa",
-      "option_value_id": "masa-maicena",
-      "option_name": "Tipo de Masa",
-      "option_value_name": "Maicena",
-      "direct_price": 4300,
+      "product_id": "minicake-15",
+      "option_id": "masa-doble",
+      "option_value_id": "masa-doble-capuchino",
+      "option_name": "Masa Doble",
+      "option_value_name": "Doble Capuchino",
+      "direct_price": 9000,
       "is_enabled": true,
       "is_base": false
     },
     {
       "product_id": "cake-22",
-      "option_id": "masa",
-      "option_value_id": "masa-capuchino",
-      "option_name": "Tipo de Masa",
-      "option_value_name": "Capuchino",
-      "direct_price": 7100,
-      "is_enabled": true,
-      "is_base": false
-    },
-    {
-      "product_id": "cake-22",
-      "option_id": "altura",
-      "option_value_id": "altura-doble",
-      "option_name": "Altura Doble",
-      "option_value_name": "Masa Doble",
+      "option_id": "masa-doble",
+      "option_value_id": "masa-doble-harina",
+      "option_name": "Masa Doble",
+      "option_value_name": "Doble Harina",
       "direct_price": 6900,
       "is_enabled": true,
       "is_base": false
     },
     {
-      "product_id": "cake-25",
-      "option_id": "masa",
-      "option_value_id": "masa-harina",
-      "option_name": "Tipo de Masa",
-      "option_value_name": "Harina",
-      "direct_price": 7300,
+      "product_id": "cake-22",
+      "option_id": "masa-doble",
+      "option_value_id": "masa-doble-maicena",
+      "option_name": "Masa Doble",
+      "option_value_name": "Doble Maicena",
+      "direct_price": 8400,
       "is_enabled": true,
-      "is_base": true
+      "is_base": false
     },
     {
-      "product_id": "cake-25",
-      "option_id": "masa",
-      "option_value_id": "masa-maicena",
-      "option_name": "Tipo de Masa",
-      "option_value_name": "Maicena",
-      "direct_price": 7700,
+      "product_id": "cake-22",
+      "option_id": "masa-doble",
+      "option_value_id": "masa-doble-capuchino",
+      "option_name": "Masa Doble",
+      "option_value_name": "Doble Capuchino",
+      "direct_price": 8400,
       "is_enabled": true,
       "is_base": false
     },
     {
       "product_id": "cake-25",
-      "option_id": "masa",
-      "option_value_id": "masa-capuchino",
-      "option_name": "Tipo de Masa",
-      "option_value_name": "Capuchino",
-      "direct_price": 13000,
-      "is_enabled": true,
-      "is_base": false
-    },
-    {
-      "product_id": "cake-25",
-      "option_id": "altura",
-      "option_value_id": "altura-doble",
-      "option_name": "Altura Doble",
-      "option_value_name": "Masa Doble",
+      "option_id": "masa-doble",
+      "option_value_id": "masa-doble-harina",
+      "option_name": "Masa Doble",
+      "option_value_name": "Doble Harina",
       "direct_price": 12000,
       "is_enabled": true,
       "is_base": false
     },
     {
-      "product_id": "cake-30",
-      "option_id": "masa",
-      "option_value_id": "masa-harina",
-      "option_name": "Tipo de Masa",
-      "option_value_name": "Harina",
-      "direct_price": 15100,
+      "product_id": "cake-25",
+      "option_id": "masa-doble",
+      "option_value_id": "masa-doble-maicena",
+      "option_name": "Masa Doble",
+      "option_value_name": "Doble Maicena",
+      "direct_price": 14600,
       "is_enabled": true,
-      "is_base": true
+      "is_base": false
     },
     {
-      "product_id": "cake-30",
-      "option_id": "masa",
-      "option_value_id": "masa-maicena",
-      "option_name": "Tipo de Masa",
-      "option_value_name": "Maicena",
-      "direct_price": 16000,
+      "product_id": "cake-25",
+      "option_id": "masa-doble",
+      "option_value_id": "masa-doble-capuchino",
+      "option_name": "Masa Doble",
+      "option_value_name": "Doble Capuchino",
+      "direct_price": 14600,
       "is_enabled": true,
       "is_base": false
     },
     {
       "product_id": "cake-30",
-      "option_id": "masa",
-      "option_value_id": "masa-capuchino",
-      "option_name": "Tipo de Masa",
-      "option_value_name": "Capuchino",
-      "direct_price": 20000,
-      "is_enabled": true,
-      "is_base": false
-    },
-    {
-      "product_id": "cake-30",
-      "option_id": "altura",
-      "option_value_id": "altura-doble",
-      "option_name": "Altura Doble",
-      "option_value_name": "Masa Doble",
+      "option_id": "masa-doble",
+      "option_value_id": "masa-doble-harina",
+      "option_name": "Masa Doble",
+      "option_value_name": "Doble Harina",
       "direct_price": 24300,
-      "is_enabled": true,
-      "is_base": false
-    },
-    {
-      "product_id": "cake-36",
-      "option_id": "masa",
-      "option_value_id": "masa-harina",
-      "option_name": "Tipo de Masa",
-      "option_value_name": "Harina",
-      "direct_price": 19500,
-      "is_enabled": true,
-      "is_base": true
-    },
-    {
-      "product_id": "medio-cake-bandeja",
-      "option_id": "masa",
-      "option_value_id": "masa-harina",
-      "option_name": "Tipo de Masa",
-      "option_value_name": "Harina",
-      "direct_price": 7500,
-      "is_enabled": true,
-      "is_base": true
-    },
-    {
-      "product_id": "medio-cake-bandeja",
-      "option_id": "masa",
-      "option_value_id": "masa-maicena",
-      "option_name": "Tipo de Masa",
-      "option_value_name": "Maicena",
-      "direct_price": 8500,
-      "is_enabled": true,
-      "is_base": false
-    },
-    {
-      "product_id": "medio-cake-bandeja",
-      "option_id": "masa",
-      "option_value_id": "masa-capuchino",
-      "option_name": "Tipo de Masa",
-      "option_value_name": "Capuchino",
-      "direct_price": 10000,
       "is_enabled": true,
       "is_base": false
     }
