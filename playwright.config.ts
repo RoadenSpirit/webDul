@@ -7,9 +7,10 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 2 : undefined,
   reporter: [['html'], ['list']],
+  outputDir: './traces',
   use: {
     baseURL: 'https://dulceria-el-lider.vercel.app',
-    traceDir: './traces',
+    trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
   },

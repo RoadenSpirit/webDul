@@ -147,8 +147,12 @@ En este archivo se lleva el control del estado de las características planifica
 - [x] Hero con efecto degradado Candy (crema→naranja→fucsia) restaurado en título principal, con `background-clip: text` y soporte fallback sólido para máxima compatibilidad móvil. Verificado en producción desktop y mobile.
 - [x] Importación de imágenes de buffet desde Google Drive (`carpeta buffs/17wt2HFOMUl7a4upH4n-j4-rsYLpy0bXx`): 8 productos con WebP originales <80KB cada uno. Corregido bug de imagen compartida: **Croqueticas** ahora usa `/images/products/buffet/croquetas-1.webp` y **Bolitas de queso** usa `/images/products/buffet/bolitas-1.webp` (antes ambas usaban las mismas fotos que Cangrejitos y Donitas respectivamente). Actualizado `scripts/sync-drive-images.mjs` con la nueva sección `BUFFET_DRIVE_FILES`.
 
+- [x] Unificación de `data/database.sqlite` como única fuente de verdad (Single Source of Truth):
+  - Limpieza de archivos y tablas obsoletas (`src/data/products.ts`, `src/data/rules.ts`, `src/lib/db.ts`, `scripts/sync-server.mjs`, `RULES` hardcodeado en `pedido.astro`, y tablas legacy `attributes`, `attribute_options`, `product_variations`).
+  - Sincronización transaccional completa (`BEGIN TRANSACTION` ... `COMMIT`) en `scripts/dulceria-admin-server.mjs` para altas, bajas y modificaciones de `products`, `options`, `option_values`, `product_options`, `product_combinations` y `settings`, exportando espejo canónico a `data/catalog.json` y `whatsappAPI/dulceria-catalog.json`.
+  - Conexión del validador de pedidos de WhatsApp (`whatsappAPI/src/dulceria-order.ts`) al catálogo dinámico derivado de SQLite (eliminando precios e `if/else` hardcodeados).
+  - Corrección de errores de TypeScript en `playwright.config.ts` y `tests/cart-interaction.spec.ts`.
+
 ## Características Pendientes
-- [ ] Mover el envío de Baileys a un proxy backend (webhook n8n) si la API key embebida sufre abuso, y rotarla.
-- [ ] Verificar que la estructura del catálogo en el frontend funcione correctamente al agregar opciones nuevas desde `/admin`.
-- [ ] Considerar migrar el sync-server para usar better-sqlite3 o sql.js nativo en el VPS para persistencia real.
+- [ ] Evaluar e implementar hidratación ligera en segundo plano (*Stale-While-Revalidate*) en `/` y `/pedido` contra el catálogo SQLite del VPS.
 

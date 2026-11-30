@@ -756,6 +756,7 @@ const initialCatalog = await getFullCatalogFromDb();
         const product = (catalog.products || []).find(p => p.id === productId);
         if (product) {
           product.type = target.value;
+          product.category = target.value;
           persistLocal();
         }
       });
@@ -1244,10 +1245,13 @@ const initialCatalog = await getFullCatalogFromDb();
     catalog.products.push({
       id,
       name,
+      category: type,
       type,
       base_price: basePrice,
       image,
-      description: ''
+      images: [image],
+      description: '',
+      sort_order: catalog.products.length + 1
     });
 
     if (!catalog.product_options) catalog.product_options = [];

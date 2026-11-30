@@ -1,7 +1,4 @@
-import { chromium } from 'playwright';
 import { test, expect } from '@playwright/test';
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 test('verificación de carrusel y botones', async ({ page }) => {
   // Navegar al sitio
@@ -9,7 +6,7 @@ test('verificación de carrusel y botones', async ({ page }) => {
   await page.waitForLoadState('networkidle');
 
   // Verificar que las cards estén presentes (al menos un botón Comprar Ahora)
-  const buyNowBtn = await page.locator('.buy-now-btn').first();
+  const buyNowBtn = page.locator('.buy-now-btn').first();
   await expect(buyNowBtn).toBeVisible();
 
   // Verificar que el drawer del carrito esté inicialmente cerrado

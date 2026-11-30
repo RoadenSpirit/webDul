@@ -670,9 +670,6 @@ const initialCatalog = await getFullCatalogFromDb();
 
   // DOM Elements
   const summaryItemsList = document.getElementById('summary-items-list');
-  const summarySubtotal = document.getElementById('summary-subtotal');
-  const summaryDoughExtra = document.getElementById('summary-dough-extra');
-  const summaryAddonsExtra = document.getElementById('summary-addons-extra');
   const summaryTotal = document.getElementById('summary-total');
   const confirmWhatsappCheckoutBtn = document.getElementById('confirm-whatsapp-checkout-btn');
   const cakesCustomizersContainer = document.getElementById('cakes-customizers-container');
@@ -713,10 +710,10 @@ const initialCatalog = await getFullCatalogFromDb();
     });
 
     if (cart.length === 0) {
-      // Mock items for layout preview and screenshots
+      // Mock items for layout preview and screenshots using official SQLite catalog IDs
       cart = [
-        { id: 'cake-redondo', name: 'Cakes Redondos', price: 3500, quantity: 1, customizable: true, category: 'cakes', dough: 'trigo', size: '25', options: { masa: 'masa-harina-doble' }, note: 'Decoración de chocolate blanco', ediblePrint: false },
-        { id: 'minicake', name: 'Mini Cakes', price: 2500, quantity: 1, customizable: true, category: 'minicakes', dough: 'maicena', options: { masa: 'masa-maicena' }, ediblePrint: false }
+        { id: 'cake-22', name: 'Cake de 22 cm', price: 3800, quantity: 1, customizable: true, category: 'cakes', options: { masa: 'masa-harina', 'masa-doble': 'masa-doble-harina' }, note: 'Decoración de chocolate blanco', ediblePrint: false },
+        { id: 'minicake-15', name: 'MiniCake de 15 cm', price: 3000, quantity: 1, customizable: true, category: 'cakes', options: { masa: 'masa-maicena' }, ediblePrint: false }
       ];
       console.log('Test Mode: Empty cart filled with mockup items.');
     }
@@ -747,7 +744,6 @@ const initialCatalog = await getFullCatalogFromDb();
     let parts = [];
 
     if (activeCatalog && activeCatalog.product_options && item.options) {
-      const masaVal = item.options['masa'];
       const masaDobleVal = item.options['masa-doble'];
       const isDobleActive = !!masaDobleVal;
 
@@ -793,117 +789,6 @@ const initialCatalog = await getFullCatalogFromDb();
       return `${name} (${parts.join(', ')})`;
     }
     return name;
-  };
-
-  // Icon classification based on product type with SVG markup
-  const getProductIcon = (item) => {
-    const id = item.id;
-    if (id === 'minicake' || id.includes('cupcake')) {
-      return { 
-        svg: `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" /></svg>`, 
-        color: '#E8196C', 
-        label: 'Mini Cake / Cupcake' 
-      };
-    }
-    if (id === 'cake-bandeja') {
-      return { 
-        svg: `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>`, 
-        color: '#FF6B35', 
-        label: 'Bandeja' 
-      };
-    }
-    if (id === 'cake-varios-pisos' || id.includes('2pisos')) {
-      return { 
-        svg: `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>`, 
-        color: '#FFA07A', 
-        label: 'Varios Pisos' 
-      };
-    }
-    if (id === 'cake-redondo' || id.includes('cake-') || id === 'minicake-15' || id.includes('medio-cake')) {
-      return { 
-        svg: `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 15.546c-.523 0-1.046.151-1.5.454a2.704 2.704 0 01-3 0 2.704 2.704 0 00-3 0 2.704 2.704 0 01-3 0 2.704 2.704 0 00-3 0 2.704 2.704 0 01-3 0 2.701 2.701 0 00-1.5-.454M9 6v2m3-2v2m3-2v2M9 3h.01M12 3h.01M15 3h.01M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" /></svg>`, 
-        color: '#FF8C42', 
-        label: 'Cake por Encargo' 
-      };
-    }
-    return { 
-      svg: `<svg class="w-4 h-4 text-[#2D2A26]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-linecap="round" stroke-linejoin="round"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 16h.01M16 12h.01M12 8h.01" /></svg>`, 
-      color: '#F5E6C8', 
-      label: 'Buffet/Postre' 
-    };
-  };
-
-  const RULES = {
-    'minicake-15': {
-      basePrice: 2500,
-      doughs: [{ id: 'trigo', label: 'Harina de trigo ($2500 CUP)', price: 2500 }],
-      hasDouble: false
-    },
-    'cake-22': {
-      basePrice: 3800,
-      doughs: [
-        { id: 'trigo', label: 'Harina de trigo ($3800 CUP)', price: 3800 },
-        { id: 'capuchino', label: 'Capuchino ($6900 CUP)', price: 6900 }
-      ],
-      hasDouble: true,
-      doublePrice: 2700 // harina doble = 6500, capuchino doble = 9700
-    },
-    'cake-20': {
-      basePrice: 3900,
-      doughs: [{ id: 'maicena', label: 'Masa de Maicena ($3900 CUP)', price: 3900 }],
-      hasDouble: true,
-      doublePrice: 2800 // altura 15cm = 6700
-    },
-    'cupcake': {
-      basePrice: 160,
-      doughs: [
-        { id: 'vainilla', label: 'Sabor Vainilla ($160 CUP)', price: 160 },
-        { id: 'chocolate', label: 'Sabor Chocolate ($165 CUP)', price: 165 }
-      ],
-      hasDouble: false
-    },
-    'cake-25': {
-      basePrice: 6500,
-      doughs: [
-        { id: 'trigo', label: 'Harina de trigo ($6500 CUP)', price: 6500 },
-        { id: 'capuchino', label: 'Capuchino ($12500 CUP)', price: 12500 }
-      ],
-      hasDouble: false
-    },
-    'cake-30': {
-      basePrice: 14000,
-      doughs: [{ id: 'trigo', label: 'Harina de trigo ($14000 CUP)', price: 14000 }],
-      hasDouble: false
-    },
-    'cake-36': {
-      basePrice: 18000,
-      doughs: [{ id: 'trigo', label: 'Harina de trigo ($18000 CUP)', price: 18000 }],
-      hasDouble: false
-    },
-    'medio-cake-bandeja': {
-      basePrice: 6700,
-      doughs: [{ id: 'trigo', label: 'Harina de trigo ($6700 CUP)', price: 6700 }],
-      hasDouble: false
-    },
-    'cake-bandeja': {
-      basePrice: 13500,
-      doughs: [
-        { id: 'trigo', label: 'Harina de trigo ($13500 CUP)', price: 13500 },
-        { id: 'maicena', label: 'Masa de Maicena ($14000 CUP)', price: 14000 },
-        { id: 'capuchino', label: 'Capuchino ($20000 CUP)', price: 20000 }
-      ],
-      hasDouble: false
-    },
-    'cake-2pisos-bandeja': {
-      basePrice: 17000,
-      doughs: [{ id: 'trigo', label: 'Masa de Harina ($17000 CUP)', price: 17000 }],
-      hasDouble: false
-    },
-    'cake-2pisos-redondo': {
-      basePrice: 18000,
-      doughs: [{ id: 'trigo', label: 'Masa de Harina (Desde $18000 CUP)', price: 18000 }],
-      hasDouble: false
-    }
   };
 
   // Catálogo oficial derivado de SQLite en build time
@@ -970,17 +855,6 @@ const initialCatalog = await getFullCatalogFromDb();
       }
 
       // Otras opciones no-base (excluyendo masa y masa-doble) podrían sumar - por ahora precio directo ya cubre
-    } else {
-      // Fallback a reglas históricas
-      const rule = RULES[item.id];
-      if (rule) {
-        const selectedDough = rule.doughs?.find(d => d.id === item.dough) || rule.doughs?.[0];
-        unit = selectedDough ? selectedDough.price : rule.basePrice;
-        const selectedMasa = item.options?.masa;
-        if (selectedMasa && selectedMasa.endsWith('-doble') && rule.hasDouble) {
-          unit += (rule.doublePrice || 0);
-        }
-      }
     }
 
     if (item.ediblePrint) {
@@ -1130,7 +1004,7 @@ const initialCatalog = await getFullCatalogFromDb();
     if (cakesCustomizationSection) cakesCustomizationSection.style.display = 'block';
     
     let html = '';
-    customizableCakes.forEach((item, idx) => {
+    customizableCakes.forEach((item) => {
       const globalIdx = cart.indexOf(item);
       let dynamicAttributesHtml = '';
 
@@ -1254,32 +1128,6 @@ const initialCatalog = await getFullCatalogFromDb();
           if (optId === 'masa' || optId === 'masa-doble') return;
           renderGenericOption(optGroups[optId]);
         });
-
-      } else {
-        // Fallback a reglas fijas si no hubiese catálogo activo
-        const rule = RULES[item.id];
-        if (rule && rule.doughs && rule.doughs.length > 0) {
-          dynamicAttributesHtml += `
-            <div class="flex flex-col gap-2">
-              <label for="cake-dough-${globalIdx}" class="flex items-center gap-1.5 text-sm font-bold text-[var(--text-primary)]">
-                <svg class="w-4 h-4 text-[var(--accent-light)] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-                Elige Selección de Masa / Sabor:
-              </label>
-              <div class="relative w-full">
-                <select class="dough-select-field w-full px-4 py-3 pr-10 bg-[var(--bg-primary)] border-2 border-[var(--border-color)] rounded-xl text-sm text-[var(--text-primary)] focus:border-[var(--accent-color)] focus:ring-4 focus:ring-[var(--accent-color)]/10 transition-all outline-none cursor-pointer appearance-none font-bold shadow-sm" data-index="${globalIdx}" id="cake-dough-${globalIdx}">
-                  ${rule.doughs.map(d => `<option value="${d.id}" ${item.dough === d.id ? 'selected' : ''}>${d.label}</option>`).join('')}
-                </select>
-                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-[var(--accent-light)]">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-          `;
-        }
       }
 
       html += `
@@ -1574,7 +1422,6 @@ const initialCatalog = await getFullCatalogFromDb();
 
   // ---- Envío Seguro Dedicado a Baileys (Sin exponer API Key) ----
   const ORDER_ENDPOINT = 'https://ia.carmayn8n.cloud/api/wa/order/dulceria';
-  const CLIENT_SUPPORT_PHONE = '5353721945';
 
   const normalizePhone = (raw) => {
     let digits = (raw || '').replace(/\D/g, '');
@@ -1733,7 +1580,7 @@ const initialCatalog = await getFullCatalogFromDb();
         id: item.id,
         quantity: item.quantity,
         options: item.options || {},
-        doubleHeight: item.options?.masa?.endsWith('-doble') || false,
+        doubleHeight: Boolean(item.options?.['masa-doble'] || item.options?.masa?.endsWith('-doble')),
         ediblePrint: item.ediblePrint || false,
         note: item.note || '',
         refPhotoName: item.refPhotoName || '',
@@ -1755,7 +1602,7 @@ const initialCatalog = await getFullCatalogFromDb();
         const errData = await res.json().catch(() => ({}));
         throw new Error(errData.error || `Error HTTP ${res.status}`);
       }
-      const data = await res.json();
+      await res.json();
       
       // Limpiar carrito tras encargo exitoso
       localStorage.removeItem('el_lider_cart');

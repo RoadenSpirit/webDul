@@ -68,9 +68,7 @@ Este proyecto se ejecuta en el VPS (`carmay-dev`). La información de servicios,
 - `src/pages/index.astro` - Landing page y catálogo.
 - `src/pages/pedido.astro` - Checkout y despacho Baileys.
 - `src/pages/admin.astro` - Panel administrativo protegido.
-- `src/pages/api/admin/products.ts` - Endpoint de matriz de productos y variaciones.
-- `src/pages/api/auth/login.ts` - Endpoint de autenticación admin.
-- `src/lib/db.ts` - Conector de persistencia SQLite.
-- `src/data/products.ts` - Catalog data, category sizes, and price increments.
+- `src/lib/catalog-db.ts` - Lector canónico de SQLite (`data/database.sqlite`) en build time.
+- `scripts/dulceria-admin-server.mjs` - Backend en VPS (puerto 3004) para persistencia transaccional en SQLite y auto-deploy a Vercel.
 - `src/styles/global.css` - Custom CSS tokens, colors, and layout overrides.
 - `.antigravity_rules` - Global design & business rules reference.

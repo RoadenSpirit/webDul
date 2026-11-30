@@ -24,7 +24,7 @@ const BUFFET_DIR = path.resolve(PUBLIC_DIR, 'images/products/buffet');
 // Carpeta de Google Drive con las imágenes de buffets
 const BUFFET_FOLDER_ID = '17wt2HFOMUl7a4upH4n-j4-rsYLpy0bXx';
 
-// Credenciales OAuth de Google Drive
+// Credenciales OAuth de Google Drive (desde variables de entorno)
 const OAUTH = {
   client_id: process.env.GOOGLE_DRIVE_CLIENT_ID || '',
   client_secret: process.env.GOOGLE_DRIVE_CLIENT_SECRET || '',

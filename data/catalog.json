@@ -111,7 +111,7 @@
       "name": "Cake de bandeja",
       "category": "cakes",
       "type": "cakes",
-      "base_price": 13500,
+      "base_price": 15000,
       "image": "/images/products/cakes/cake-bandeja-1.webp",
       "images": [
         "/images/products/cakes/cake-bandeja-1.webp",
@@ -134,7 +134,7 @@
       "name": "Cake de 2 pisos de bandeja",
       "category": "cakes",
       "type": "cakes",
-      "base_price": 18500,
+      "base_price": 21000,
       "image": "/images/products/cakes/dos-pisos-bandeja-1.webp",
       "images": [
         "/images/products/cakes/dos-pisos-bandeja-1.webp",
@@ -153,7 +153,7 @@
       "name": "Cake de 2 pisos",
       "category": "cakes",
       "type": "cakes",
-      "base_price": 19000,
+      "base_price": 21800,
       "image": "/images/products/cakes/dos-pisos-redondo-1.webp",
       "images": [
         "/images/products/cakes/dos-pisos-redondo-1.webp",
@@ -175,7 +175,7 @@
       "name": "Cake de 3 pisos",
       "category": "cakes",
       "type": "cakes",
-      "base_price": 36000,
+      "base_price": 39000,
       "image": "/cake-3-pisos-1.webp",
       "images": [
         "/cake-3-pisos-1.webp",
@@ -202,7 +202,7 @@
       "name": "Marquesitas (bandeja de 30)",
       "category": "buffet",
       "type": "buffet",
-      "base_price": 6000,
+      "base_price": 6300,
       "image": "/images/products/buffet/marquesitas-1.webp",
       "images": [
         "/images/products/buffet/marquesitas-1.webp"
@@ -215,7 +215,7 @@
       "name": "Minidonas con cobertura",
       "category": "buffet",
       "type": "buffet",
-      "base_price": 60,
+      "base_price": 65,
       "image": "/images/products/buffet/donitas-1.webp",
       "images": [
         "/images/products/buffet/donitas-1.webp"
@@ -228,7 +228,7 @@
       "name": "Cupcake",
       "category": "buffet",
       "type": "buffet",
-      "base_price": 160,
+      "base_price": 170,
       "image": "/images/products/buffet/cupcakes-1.webp",
       "images": [
         "/images/products/buffet/cupcakes-1.webp"
@@ -241,7 +241,7 @@
       "name": "Cangrejitos",
       "category": "buffet",
       "type": "buffet",
-      "base_price": 45,
+      "base_price": 50,
       "image": "/images/products/buffet/cangrejitos-1.webp",
       "images": [
         "/images/products/buffet/cangrejitos-1.webp"
@@ -254,7 +254,7 @@
       "name": "Empanadillas",
       "category": "buffet",
       "type": "buffet",
-      "base_price": 45,
+      "base_price": 50,
       "image": "/images/products/buffet/empanadillas-1.webp",
       "images": [
         "/images/products/buffet/empanadillas-1.webp"
@@ -267,7 +267,7 @@
       "name": "Croqueticas",
       "category": "buffet",
       "type": "buffet",
-      "base_price": 45,
+      "base_price": 50,
       "image": "/images/products/buffet/croquetas-1.webp",
       "images": [
         "/images/products/buffet/croquetas-1.webp"
@@ -293,7 +293,7 @@
       "name": "Bolitas de queso",
       "category": "buffet",
       "type": "buffet",
-      "base_price": 55,
+      "base_price": 60,
       "image": "/images/products/buffet/bolitas-1.webp",
       "images": [
         "/images/products/buffet/bolitas-1.webp"
@@ -383,6 +383,30 @@
       "id": "masa-doble-capuchino",
       "option_id": "masa-doble",
       "name": "Doble Capuchino",
+      "is_base": false
+    },
+    {
+      "id": "panetela-36-25-15",
+      "option_id": "panetela",
+      "name": "3 Panetelas: 36 cm, 25 cm y 15 cm",
+      "is_base": true
+    },
+    {
+      "id": "panetela-36-30-25",
+      "option_id": "panetela",
+      "name": "3 Panetelas: 36 cm, 30 cm y 25 cm",
+      "is_base": false
+    },
+    {
+      "id": "panetela-30-25-22-15",
+      "option_id": "panetela",
+      "name": "4 Panetelas: 30 cm, 25 cm, 22 cm y 15 cm",
+      "is_base": true
+    },
+    {
+      "id": "panetela-36-30-25-18",
+      "option_id": "panetela",
+      "name": "4 Panetelas: 36 cm, 30 cm, 25 cm y 18 cm",
       "is_base": false
     }
   ],
@@ -523,7 +547,7 @@
       "option_value_id": "masa-harina",
       "option_name": "Tipo de Masa",
       "option_value_name": "Harina",
-      "direct_price": 13500,
+      "direct_price": 15000,
       "is_enabled": true,
       "is_base": true
     },
@@ -533,7 +557,7 @@
       "option_value_id": "masa-maicena",
       "option_name": "Tipo de Masa",
       "option_value_name": "Maicena",
-      "direct_price": 14000,
+      "direct_price": 15800,
       "is_enabled": true,
       "is_base": false
     },
@@ -543,7 +567,7 @@
       "option_value_id": "masa-capuchino",
       "option_name": "Tipo de Masa",
       "option_value_name": "Capuchino",
-      "direct_price": 20000,
+      "direct_price": 21500,
       "is_enabled": true,
       "is_base": false
     },
@@ -553,7 +577,7 @@
       "option_value_id": "masa-harina",
       "option_name": "Tipo de Masa",
       "option_value_name": "Harina",
-      "direct_price": 18500,
+      "direct_price": 21000,
       "is_enabled": true,
       "is_base": true
     },
@@ -563,7 +587,7 @@
       "option_value_id": "panetela-30-15",
       "option_name": "Medidas de Panetela",
       "option_value_name": "Panetela 30 / 15",
-      "direct_price": 19000,
+      "direct_price": 21800,
       "is_enabled": true,
       "is_base": true
     },
@@ -573,7 +597,7 @@
       "option_value_id": "panetela-25-18",
       "option_name": "Medidas de Panetela",
       "option_value_name": "Panetela 25 / 18",
-      "direct_price": 20000,
+      "direct_price": 22500,
       "is_enabled": true,
       "is_base": false
     },
@@ -582,8 +606,8 @@
       "option_id": "panetela",
       "option_value_id": "panetela-36-25-15",
       "option_name": "Dimensiones de Panetelas",
-      "option_value_name": "3 Panetelas: 36 cm, 25 cm y 15 cm ($36.000)",
-      "direct_price": 36000,
+      "option_value_name": "3 Panetelas: 36 cm, 25 cm y 15 cm",
+      "direct_price": 39000,
       "is_enabled": true,
       "is_base": true
     },
@@ -592,8 +616,8 @@
       "option_id": "panetela",
       "option_value_id": "panetela-36-30-25",
       "option_name": "Dimensiones de Panetelas",
-      "option_value_name": "3 Panetelas: 36 cm, 30 cm y 25 cm ($42.000)",
-      "direct_price": 42000,
+      "option_value_name": "3 Panetelas: 36 cm, 30 cm y 25 cm",
+      "direct_price": 46500,
       "is_enabled": true,
       "is_base": false
     },
@@ -603,7 +627,7 @@
       "option_value_id": "masa-harina",
       "option_name": "Tipo de Masa",
       "option_value_name": "Harina",
-      "direct_price": 6000,
+      "direct_price": 6300,
       "is_enabled": true,
       "is_base": true
     },
@@ -613,7 +637,7 @@
       "option_value_id": "masa-capuchino",
       "option_name": "Tipo de Masa",
       "option_value_name": "Capuchino",
-      "direct_price": 11000,
+      "direct_price": 11500,
       "is_enabled": true,
       "is_base": false
     },
@@ -623,7 +647,7 @@
       "option_value_id": "sabor-vainilla",
       "option_name": "Sabor",
       "option_value_name": "Vainilla",
-      "direct_price": 160,
+      "direct_price": 170,
       "is_enabled": true,
       "is_base": true
     },
@@ -633,7 +657,7 @@
       "option_value_id": "sabor-chocolate",
       "option_name": "Sabor",
       "option_value_name": "Chocolate",
-      "direct_price": 170,
+      "direct_price": 180,
       "is_enabled": true,
       "is_base": false
     },
@@ -683,7 +707,7 @@
       "option_value_id": "masa-doble-maicena",
       "option_name": "Masa Doble",
       "option_value_name": "Doble Maicena",
-      "direct_price": 8400,
+      "direct_price": 7000,
       "is_enabled": true,
       "is_base": false
     },
@@ -693,7 +717,7 @@
       "option_value_id": "masa-doble-capuchino",
       "option_name": "Masa Doble",
       "option_value_name": "Doble Capuchino",
-      "direct_price": 8400,
+      "direct_price": 9700,
       "is_enabled": true,
       "is_base": false
     },
@@ -713,7 +737,7 @@
       "option_value_id": "masa-doble-maicena",
       "option_name": "Masa Doble",
       "option_value_name": "Doble Maicena",
-      "direct_price": 14600,
+      "direct_price": 13700,
       "is_enabled": true,
       "is_base": false
     },
@@ -723,7 +747,7 @@
       "option_value_id": "masa-doble-capuchino",
       "option_name": "Masa Doble",
       "option_value_name": "Doble Capuchino",
-      "direct_price": 14600,
+      "direct_price": 21600,
       "is_enabled": true,
       "is_base": false
     },
@@ -734,6 +758,36 @@
       "option_name": "Masa Doble",
       "option_value_name": "Doble Harina",
       "direct_price": 24300,
+      "is_enabled": true,
+      "is_base": false
+    },
+    {
+      "product_id": "cake-30",
+      "option_id": "masa",
+      "option_value_id": "masa-capuchino",
+      "option_name": "Tipo de Masa",
+      "option_value_name": "Capuchino",
+      "direct_price": 20000,
+      "is_enabled": true,
+      "is_base": false
+    },
+    {
+      "product_id": "cake-4pisos",
+      "option_id": "panetela",
+      "option_value_id": "panetela-30-25-22-15",
+      "option_name": "Dimensiones de Panetelas",
+      "option_value_name": "4 Panetelas: 30 cm, 25 cm, 22 cm y 15 cm",
+      "direct_price": 43000,
+      "is_enabled": true,
+      "is_base": true
+    },
+    {
+      "product_id": "cake-4pisos",
+      "option_id": "panetela",
+      "option_value_id": "panetela-36-30-25-18",
+      "option_name": "Dimensiones de Panetelas",
+      "option_value_name": "4 Panetelas: 36 cm, 30 cm, 25 cm y 18 cm",
+      "direct_price": 54000,
       "is_enabled": true,
       "is_base": false
     }
@@ -820,5 +874,5 @@
       "direct_price": 22000
     }
   ],
-  "ediblePrintPrice": 1100
+  "ediblePrintPrice": 1300
 }
