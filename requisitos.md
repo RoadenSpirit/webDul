@@ -152,7 +152,8 @@ En este archivo se lleva el control del estado de las características planifica
   - Sincronización transaccional completa (`BEGIN TRANSACTION` ... `COMMIT`) en `scripts/dulceria-admin-server.mjs` para altas, bajas y modificaciones de `products`, `options`, `option_values`, `product_options`, `product_combinations` y `settings`, exportando espejo canónico a `data/catalog.json` y `whatsappAPI/dulceria-catalog.json`.
   - Conexión del validador de pedidos de WhatsApp (`whatsappAPI/src/dulceria-order.ts`) al catálogo dinámico derivado de SQLite (eliminando precios e `if/else` hardcodeados).
   - Corrección de errores de TypeScript en `playwright.config.ts` y `tests/cart-interaction.spec.ts`.
+- [x] Eliminación de bordes artificiales en la 2da foto de Decoraciones ("Diseños Clásicos"): removida la regla `.theme-cream .pillar-photo` (`transform: scale(0.88)`) en `src/pages/index.astro` para mostrar la imagen limpia ocupando el 100% de la tarjeta.
 
 ## Características Pendientes
-- [ ] Evaluar e implementar hidratación ligera en segundo plano (*Stale-While-Revalidate*) en `/` y `/pedido` contra el catálogo SQLite del VPS.
+*(Sin características pendientes actualmente; el sitio mantiene generación estática SSG sincronizada desde `data/database.sqlite` en cada actualización de precios).*
 
