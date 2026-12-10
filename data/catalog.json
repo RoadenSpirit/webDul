@@ -88,7 +88,7 @@
       "category": "cakes",
       "type": "cakes",
       "base_price": 19500,
-      "image": "",
+      "image": "/logo-correcto.png",
       "images": [],
       "description": "Cake de 36 cm.",
       "sort_order": 5
@@ -287,19 +287,6 @@
       ],
       "description": "Bocadito de pan con pasta (unidad).",
       "sort_order": 18
-    },
-    {
-      "id": "bolitas-queso",
-      "name": "Bolitas de queso",
-      "category": "buffet",
-      "type": "buffet",
-      "base_price": 60,
-      "image": "/images/products/buffet/bolitas-1.webp",
-      "images": [
-        "/images/products/buffet/bolitas-1.webp"
-      ],
-      "description": "Crujientes bolitas de queso para buffet (unidad).",
-      "sort_order": 19
     }
   ],
   "options": [
