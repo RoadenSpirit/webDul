@@ -153,6 +153,11 @@ En este archivo se lleva el control del estado de las características planifica
   - Conexión del validador de pedidos de WhatsApp (`whatsappAPI/src/dulceria-order.ts`) al catálogo dinámico derivado de SQLite (eliminando precios e `if/else` hardcodeados).
   - Corrección de errores de TypeScript en `playwright.config.ts` y `tests/cart-interaction.spec.ts`.
 - [x] Eliminación de bordes artificiales en la 2da foto de Decoraciones ("Diseños Clásicos"): removida la regla `.theme-cream .pillar-photo` (`transform: scale(0.88)`) en `src/pages/index.astro` para mostrar la imagen limpia ocupando el 100% de la tarjeta.
+- [x] Corrección integral de lógica de opciones y precios:
+  - Eliminación de filas legacy obsoletas en `product_combinations` y asignación obligatoria de `Tipo de Masa: Harina` en cakes de 2, 3 y 4 pisos.
+  - En `/admin`: precio base editable directamente para productos sin opciones (buffets) y sincronización real con la opción base para productos con variantes; eliminación total de precios inventados (`1.5x`) en `Masa Doble` (derivación dinámica desde masas activas con placeholder "Sin definir").
+  - En `/` y `/pedido`: soporte para buffets con opciones (ej. Marquesitas, Cupcake) sin pedir extras exclusivos de cakes; regla estricta `direct_price > 0` para no mostrar opciones sin precio; derivación dinámica de `masa-doble` para cualquier masa y prioridad de opciones multi-valor (ej. `panetela` sobre `masa` única informativa).
+  - Mismas reglas aplicadas en el validador backend de WhatsApp (`whatsappAPI/src/dulceria-order.ts`).
 
 ## Características Pendientes
 *(Sin características pendientes actualmente; el sitio mantiene generación estática SSG sincronizada desde `data/database.sqlite` en cada actualización de precios).*

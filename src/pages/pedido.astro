@@ -688,23 +688,25 @@ const initialCatalog = await getFullCatalogFromDb();
     // Initialize properties if missing
     cart.forEach(item => {
       item.uniqueId = item.uniqueId || (Date.now() + Math.random()).toString();
+      const prodOpts = (activeCatalog?.product_options || []).filter(
+        po => po.product_id === item.id && po.is_enabled && Number(po.direct_price) > 0
+      );
+      if (prodOpts.length > 0) {
+        item.customizable = true;
+      }
       if (item.customizable) {
         // Garantizar que item.options tenga las opciones base del catálogo si no viniesen definidas
         if (!item.options || Object.keys(item.options).length === 0) {
           item.options = {};
-          if (activeCatalog && activeCatalog.product_options) {
-            const prodOpts = activeCatalog.product_options.filter(po => po.product_id === item.id && po.is_enabled);
-            // Regla mandatoria: Si tiene Tipo de Masa, forzar siempre Harina como base
-            const masaHarina = prodOpts.find(po => po.option_id === 'masa' && po.option_value_id === 'masa-harina');
-            if (masaHarina) {
-              item.options['masa'] = 'masa-harina';
-            }
-            prodOpts.forEach(po => {
-              if (po.is_base && !item.options[po.option_id]) {
-                item.options[po.option_id] = po.option_value_id;
-              }
-            });
+          const masaHarina = prodOpts.find(po => po.option_id === 'masa' && po.option_value_id === 'masa-harina');
+          if (masaHarina) {
+            item.options['masa'] = 'masa-harina';
           }
+          prodOpts.forEach(po => {
+            if (po.is_base && po.option_id !== 'masa-doble' && !item.options[po.option_id]) {
+              item.options[po.option_id] = po.option_value_id;
+            }
+          });
         }
       }
     });
@@ -730,13 +732,12 @@ const initialCatalog = await getFullCatalogFromDb();
     });
   };
 
-  // Helper to build cohesive item title without fragmented surcharges
+  // Derivar slug dinámico de masa (funciona para cualquier masa nueva, no solo harina/maicena/capuchino)
   const getMasaTypeFromValue = (masaValId) => {
-    if (!masaValId) return null;
-    if (masaValId.includes('capuchino')) return 'capuchino';
-    if (masaValId.includes('maicena')) return 'maicena';
-    if (masaValId.includes('harina')) return 'harina';
-    return null;
+    if (!masaValId || typeof masaValId !== 'string') return null;
+    if (masaValId.startsWith('masa-doble-')) return masaValId.slice('masa-doble-'.length);
+    if (masaValId.startsWith('masa-')) return masaValId.slice('masa-'.length);
+    return masaValId;
   };
 
   const getItemFullTitle = (item) => {
@@ -818,10 +819,10 @@ const initialCatalog = await getFullCatalogFromDb();
       }
     }
 
-    // 2. Calcular desde product_options: masa-doble (si activa) define precio, sino masa base
+    // 2. Calcular desde product_options (solo direct_price > 0)
     if (activeCatalog && activeCatalog.product_options && item.options) {
       const prodOpts = activeCatalog.product_options.filter(
-        po => po.product_id === item.id && po.is_enabled
+        po => po.product_id === item.id && po.is_enabled && Number(po.direct_price) > 0
       );
 
       const masaDobleVal = item.options['masa-doble'];
@@ -830,20 +831,30 @@ const initialCatalog = await getFullCatalogFromDb();
         if (dobleOpt) {
           unit = dobleOpt.direct_price;
         } else {
-          // Fallback: precio de masa simple
           const masaVal = item.options['masa'];
           const masaOpt = prodOpts.find(po => po.option_id === 'masa' && po.option_value_id === masaVal);
           unit = masaOpt ? masaOpt.direct_price : (prodOpts.find(po => po.is_base)?.direct_price || unit);
         }
       } else {
-        // Sin doble: usar precio de masa seleccionada o cualquier opción no-base seleccionada
+        // Contar cuántos valores habilitados tiene cada opción para dar prioridad al eje que varía
+        const countByOpt = {};
+        prodOpts.forEach(po => {
+          if (po.option_id !== 'masa-doble') {
+            countByOpt[po.option_id] = (countByOpt[po.option_id] || 0) + 1;
+          }
+        });
+
         let foundPrice = null;
+        let foundPriority = -1; // 2 = opción multi-valor distinta de masa (ej. panetela), 1 = masa, 0 = otra
         for (const [optId, valId] of Object.entries(item.options)) {
           if (!valId || optId === 'masa-doble') continue;
           const match = prodOpts.find(po => po.option_id === optId && po.option_value_id === valId);
           if (match) {
-            // Priorizar masa si existe, sino primera opción
-            if (optId === 'masa' || foundPrice === null) foundPrice = match.direct_price;
+            const prio = (optId !== 'masa' && (countByOpt[optId] || 0) > 1) ? 2 : (optId === 'masa' ? 1 : 0);
+            if (prio > foundPriority) {
+              foundPriority = prio;
+              foundPrice = match.direct_price;
+            }
           }
         }
         if (foundPrice !== null) {
@@ -853,8 +864,6 @@ const initialCatalog = await getFullCatalogFromDb();
           if (baseOpt) unit = baseOpt.direct_price;
         }
       }
-
-      // Otras opciones no-base (excluyendo masa y masa-doble) podrían sumar - por ahora precio directo ya cubre
     }
 
     if (item.ediblePrint) {
@@ -1010,9 +1019,11 @@ const initialCatalog = await getFullCatalogFromDb();
 
       if (!item.options) item.options = {};
 
-      // Obtener opciones asignadas dinámicamente desde el catálogo activo
+      // Obtener opciones asignadas dinámicamente desde el catálogo activo (nunca mostrar direct_price <= 0)
       if (activeCatalog && activeCatalog.product_options) {
-        const prodOpts = activeCatalog.product_options.filter(po => po.product_id === item.id && po.is_enabled);
+        const prodOpts = activeCatalog.product_options.filter(
+          po => po.product_id === item.id && po.is_enabled && Number(po.direct_price) > 0
+        );
         
         // Agrupar por opción
         const optGroups = {};
@@ -1130,15 +1141,8 @@ const initialCatalog = await getFullCatalogFromDb();
         });
       }
 
-      html += `
-        <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl p-5 mb-6 space-y-4 shadow-sm" data-cart-index="${globalIdx}">
-          <div class="text-center pb-2 border-b border-[var(--border-color)]">
-            <span class="text-xs uppercase tracking-wider font-extrabold text-[var(--accent-light)]">Personalización</span>
-            <h4 class="text-lg sm:text-xl font-black text-white mt-0.5">${item.name}</h4>
-          </div>
-          
-          ${dynamicAttributesHtml}
-
+      const isBuffetItem = item.type === 'buffet' || item.category === 'buffet';
+      const cakeExtrasHtml = isBuffetItem ? '' : `
           <div class="flex flex-col gap-2">
             <label for="cake-theme-${globalIdx}" class="flex items-center gap-1.5 text-sm font-bold text-[var(--text-primary)]">
               <svg class="w-4 h-4 text-[var(--accent-light)] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1184,7 +1188,7 @@ const initialCatalog = await getFullCatalogFromDb();
               />
               <span class="text-sm font-bold text-[var(--text-primary)] flex-grow flex items-center justify-between">
                 <span>¿Deseas añadir Impresión Comestible?</span>
-                <span class="text-xs text-[var(--accent-light)] font-black">+1100 CUP</span>
+                <span class="text-xs text-[var(--accent-light)] font-black">+${activeCatalog?.ediblePrintPrice || 1100} CUP</span>
               </span>
             </label>
             
@@ -1199,7 +1203,17 @@ const initialCatalog = await getFullCatalogFromDb();
                 ${uploadedImages[item.id] ? `<img src="${uploadedImages[item.id]}" alt="preview" class="w-12 h-12 object-cover rounded-lg border border-[var(--border-color)]"/>` : ''}
               </div>
             </div>
+          </div>`;
+
+      html += `
+        <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl p-5 mb-6 space-y-4 shadow-sm" data-cart-index="${globalIdx}">
+          <div class="text-center pb-2 border-b border-[var(--border-color)]">
+            <span class="text-xs uppercase tracking-wider font-extrabold text-[var(--accent-light)]">Personalización</span>
+            <h4 class="text-lg sm:text-xl font-black text-white mt-0.5">${item.name}</h4>
           </div>
+          
+          ${dynamicAttributesHtml}
+          ${cakeExtrasHtml}
         </div>
       `;
     });
@@ -1225,7 +1239,7 @@ const initialCatalog = await getFullCatalogFromDb();
           if (cart[idx].options['masa-doble']) {
             const masaType = getMasaTypeFromValue(target.value);
             const dobleVal = `masa-doble-${masaType}`;
-            const prodOpts = (activeCatalog?.product_options || []).filter(po => po.product_id === cart[idx].id && po.option_id === 'masa-doble' && po.is_enabled);
+            const prodOpts = (activeCatalog?.product_options || []).filter(po => po.product_id === cart[idx].id && po.option_id === 'masa-doble' && po.is_enabled && Number(po.direct_price) > 0);
             const match = prodOpts.find(po => po.option_value_id === dobleVal);
             if (match) {
               cart[idx].options['masa-doble'] = dobleVal;
@@ -1251,7 +1265,7 @@ const initialCatalog = await getFullCatalogFromDb();
             // Actualizar label aunque no esté checked
             const masaType = getMasaTypeFromValue(target.value);
             const dobleVal = `masa-doble-${masaType}`;
-            const prodOpts = (activeCatalog?.product_options || []).filter(po => po.product_id === cart[idx].id && po.option_id === 'masa-doble' && po.is_enabled);
+            const prodOpts = (activeCatalog?.product_options || []).filter(po => po.product_id === cart[idx].id && po.option_id === 'masa-doble' && po.is_enabled && Number(po.direct_price) > 0);
             const match = prodOpts.find(po => po.option_value_id === dobleVal);
             const chk = document.getElementById(`opt-masa-doble-${idx}`);
             const label = document.querySelector(`.masa-doble-label[data-index="${idx}"]`);
@@ -1283,7 +1297,7 @@ const initialCatalog = await getFullCatalogFromDb();
         if (target.checked) {
           const masaType = getMasaTypeFromValue(cart[idx].options['masa']);
           const dobleVal = `masa-doble-${masaType}`;
-          const prodOpts = (activeCatalog?.product_options || []).filter(po => po.product_id === cart[idx].id && po.option_id === 'masa-doble' && po.is_enabled);
+          const prodOpts = (activeCatalog?.product_options || []).filter(po => po.product_id === cart[idx].id && po.option_id === 'masa-doble' && po.is_enabled && Number(po.direct_price) > 0);
           const match = prodOpts.find(po => po.option_value_id === dobleVal);
           if (match) {
             cart[idx].options['masa-doble'] = dobleVal;
