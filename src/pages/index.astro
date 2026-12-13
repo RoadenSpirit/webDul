@@ -785,16 +785,17 @@ const pillars = [
     flex: 1;
     min-width: 0;
     height: 36px;
-    padding: 0 0.6rem;
+    padding: 0 0.35rem;
     border-radius: var(--border-radius-md);
     font-family: var(--font-sans);
     font-weight: 800;
-    font-size: 0.8rem;
+    font-size: clamp(0.65rem, 2.3vw, 0.82rem);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     white-space: nowrap;
+    overflow: hidden;
     transition: transform var(--transition-fast), box-shadow var(--transition-fast);
     box-shadow: 0 4px 14px rgba(232, 25, 108, 0.35);
   }
