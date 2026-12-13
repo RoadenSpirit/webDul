@@ -159,6 +159,7 @@ En este archivo se lleva el control del estado de las características planifica
   - En `/` y `/pedido`: soporte para buffets con opciones (ej. Marquesitas, Cupcake) sin pedir extras exclusivos de cakes; regla estricta `direct_price > 0` para no mostrar opciones sin precio; derivación dinámica de `masa-doble` para cualquier masa y prioridad de opciones multi-valor (ej. `panetela` sobre `masa` única informativa).
   - Mismas reglas aplicadas en el validador backend de WhatsApp (`whatsappAPI/src/dulceria-order.ts`).
 - [x] Actualización oficial de precios de la carta en `data/database.sqlite`, `data/catalog.json` y `whatsappAPI/dulceria-catalog.json` (MiniCake desde $3200, Cake 22cm desde $4800, 25cm desde $8000, 30cm desde $16200, 36cm $21000, Bandeja desde $16500, Media Bandeja desde $8000, 2 Pisos Bandeja $23500, 2 Pisos Redondo $23500/$24500, 3 Pisos $41000/$50000, 4 Pisos $47000/$60000, Marquesitas $6700/$12500, Minidonas $70, Cupcake $190/$200, Salados $50, Pan con pasta $60, Impresión comestible $1300).
+- [x] Corrección de nombres y tallas truncadas en resoluciones muy pequeñas (`<= 520px`): eliminados `-webkit-line-clamp: 2` y `overflow: hidden` en `.cake-name`, `.buffet-name` y `.ci-item-title`, y apilamiento vertical de `.cake-head` / `.buffet-head` en móviles estrechos para mostrar siempre la talla completa.
 
 ## Características Pendientes
 *(Sin características pendientes actualmente; el sitio mantiene generación estática SSG sincronizada desde `data/database.sqlite` en cada actualización de precios).*
